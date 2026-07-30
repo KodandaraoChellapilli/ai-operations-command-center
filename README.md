@@ -28,3 +28,18 @@ AI SaaS platform for business automation using AI agents, RAG, document intellig
 - CI pipeline: `.github/workflows/ci.yml`
 - CD pipeline: `.github/workflows/cd.yml`
 - Security scanning: `.github/workflows/security.yml`
+
+## Database Migrations
+
+- Alembic config: `backend/alembic.ini`
+- Migration scripts: `backend/alembic/versions`
+- Apply migrations:
+  - Local: `cd backend && alembic upgrade head`
+  - Docker: `docker compose exec backend alembic upgrade head`
+- Roll back one revision: `cd backend && alembic downgrade -1`
+
+## Seed Data
+
+- Seed script: `backend/scripts/seed.py`
+- Run locally: `cd backend && python scripts/seed.py`
+- Run in Docker: `docker compose exec backend python scripts/seed.py`

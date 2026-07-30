@@ -226,24 +226,15 @@ class RagService:
         return vector
 
     def _ensure_pgvector_schema(self) -> None:
-        self.db.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
-        self.db.execute(
-            text(
-                f"""
-                CREATE TABLE IF NOT EXISTS document_chunks (
-                    id BIGSERIAL PRIMARY KEY,
-                    document_id BIGINT NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
-                    company_id BIGINT NOT NULL REFERENCES organizations(id),
-                    chunk_index INT NOT NULL,
-                    chunk_text TEXT NOT NULL,
-                    embedding VECTOR({self.embedding_dimensions}) NOT NULL,
-                    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-                )
-                """
-            )
-        )
-        self.db.execute(text("CREATE INDEX IF NOT EXISTS idx_document_chunks_company_id ON document_chunks(company_id)"))
-        self.db.commit()
+        extension_exists = self.db.execute(
+            text("SELECT 1 FROM pg_extension WHERE extname = 'vector' LIMIT 1")
+        ).scalar_one_or_none()
+        if extension_exists is None:
+            raise RuntimeError("pgvector extension is not installed. Run database migrations before indexing documents.")
+
+        table_exists = self.db.execute(text("SELECT to_regclass('public.document_chunks')")).scalar_one_or_none()
+        if table_exists is None:
+            raise RuntimeError("document_chunks table is missing. Run database migrations before indexing documents.")
 
     def _ensure_fallback_schema(self) -> None:
         self.db.execute(

@@ -1,7 +1,7 @@
-FROM node:20-alpine AS deps
+FROM node:20 AS deps
 WORKDIR /app
 COPY package.json package-lock.json /app/
-RUN npm ci
+RUN npm install
 
 FROM deps AS development
 WORKDIR /app

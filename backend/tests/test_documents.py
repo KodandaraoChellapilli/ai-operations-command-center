@@ -57,7 +57,7 @@ def test_upload_list_download_and_delete_document(client, tmp_path):
 
     deleted_list_response = client.get("/api/v1/documents", headers=_auth_headers(token))
     deleted_documents = deleted_list_response.json()
-    assert deleted_documents[0]["status"] == "deleted"
+    assert deleted_documents == []
 
 
 def test_upload_rejects_unsupported_file_type(client, tmp_path):

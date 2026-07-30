@@ -13,8 +13,9 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg2://postgres:postgres@postgres:5432/ai_operations"
     vector_database_url: str = "http://vector-db:6333"
     openai_api_key: str = ""
+    openai_base_url: str = "https://api.openai.com/v1"
     openai_model: str = "gpt-4o-mini"
-    jwt_secret: str = ""
+    jwt_secret: str = "change-me-to-a-32-plus-char-secret"
     jwt_expiration_minutes: int = 60
     documents_storage_path: str = str(Path("storage") / "documents")
     embedding_dimensions: int = 256

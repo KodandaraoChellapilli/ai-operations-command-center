@@ -81,7 +81,10 @@ class DocumentService:
     def list_documents(self, user: User) -> list[Document]:
         query = (
             select(Document)
-            .where(Document.company_id == user.organization_id)
+            .where(
+                Document.company_id == user.organization_id,
+                Document.status != DocumentStatus.DELETED.value,
+            )
             .order_by(desc(Document.created_at), desc(Document.id))
         )
         return list(self.db.scalars(query))

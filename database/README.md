@@ -1,5 +1,6 @@
 # Database
 
-This directory contains database bootstrap assets for local development.
+This directory contains legacy bootstrap assets and database references.
 
-- `init/001_init.sql`: initial schema matching Stage 1 table requirements from `AGENTS.md`.
+- `init/001_init.sql`: legacy bootstrap script kept for reference.
+- Active schema management now uses Alembic in `backend/alembic`.

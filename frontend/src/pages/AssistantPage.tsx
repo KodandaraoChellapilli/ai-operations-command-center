@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { fetchConversationHistory, streamAssistantResponse } from "../services/assistantApi";
@@ -17,14 +17,48 @@ export function AssistantPage() {
   const [isLoadingHistory, setIsLoadingHistory] = useState(false);
   const [isStreaming, setIsStreaming] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [refreshMessage, setRefreshMessage] = useState("");
+  const [lastRefreshedAt, setLastRefreshedAt] = useState<string>("");
+  const conversationRef = useRef<HTMLDivElement | null>(null);
+  const refreshInFlightRef = useRef(false);
+  const streamAbortRef = useRef<AbortController | null>(null);
 
-  async function loadHistory() {
+  async function loadHistory(source: "initial" | "manual" | "post-stream" = "manual") {
     if (!token) {
+      if (source === "manual") {
+        setRefreshMessage("You are not authenticated. Please sign in again.");
+      }
       return;
     }
+
+    if (refreshInFlightRef.current) {
+      if (source === "manual") {
+        setRefreshMessage("Refresh already in progress...");
+      }
+      return;
+    }
+
+    const startedAt = Date.now();
+    refreshInFlightRef.current = true;
+    const container = conversationRef.current;
+    const previousScrollTop = container?.scrollTop ?? 0;
+    const previousScrollHeight = container?.scrollHeight ?? 0;
+    const previousClientHeight = container?.clientHeight ?? 0;
+    const wasNearBottom = previousScrollHeight - previousScrollTop - previousClientHeight < 48;
+
     setIsLoadingHistory(true);
+    if (source === "manual") {
+      console.info("[AssistantRefresh] button click accepted", { source, at: startedAt });
+      setRefreshMessage("Refreshing conversation...");
+    }
+
     try {
       const records = await fetchConversationHistory(token);
+      console.info("[AssistantRefresh] applying history to state", {
+        source,
+        records: records.length,
+        at: Date.now(),
+      });
       setHistory(records);
       const mapped = records
         .slice()
@@ -34,15 +68,46 @@ export function AssistantPage() {
           { role: "assistant" as const, content: item.answer },
         ]);
       setMessages(mapped);
+      requestAnimationFrame(() => {
+        const currentContainer = conversationRef.current;
+        if (!currentContainer) {
+          return;
+        }
+        if (wasNearBottom) {
+          currentContainer.scrollTop = currentContainer.scrollHeight;
+          return;
+        }
+        const scrollDelta = currentContainer.scrollHeight - previousScrollHeight;
+        currentContainer.scrollTop = previousScrollTop + scrollDelta;
+      });
+      if (source === "manual") {
+        setRefreshMessage("Conversation updated.");
+        setLastRefreshedAt(new Date().toLocaleTimeString());
+      }
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : "Failed to load history.");
+      if (source === "manual") {
+        setRefreshMessage("Refresh failed. Please try again.");
+      }
     } finally {
+      const elapsed = Date.now() - startedAt;
+      if (elapsed < 350) {
+        await new Promise((resolve) => {
+          window.setTimeout(resolve, 350 - elapsed);
+        });
+      }
       setIsLoadingHistory(false);
+      refreshInFlightRef.current = false;
+      if (source === "manual") {
+        window.setTimeout(() => {
+          setRefreshMessage("");
+        }, 2000);
+      }
     }
   }
 
   useEffect(() => {
-    loadHistory();
+    loadHistory("initial");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
@@ -54,13 +119,17 @@ export function AssistantPage() {
 
     setErrorMessage("");
     setIsStreaming(true);
+    streamAbortRef.current = new AbortController();
     const currentQuestion = question.trim();
     setQuestion("");
 
     setMessages((prev) => [...prev, { role: "user", content: currentQuestion }, { role: "assistant", content: "" }]);
 
     try {
-      await streamAssistantResponse(token, currentQuestion, (tokenChunk) => {
+      await streamAssistantResponse(
+        token,
+        currentQuestion,
+        (tokenChunk) => {
         setMessages((prev) => {
           const next = [...prev];
           const lastIndex = next.length - 1;
@@ -72,13 +141,34 @@ export function AssistantPage() {
           }
           return next;
         });
-      });
-      await loadHistory();
+        },
+        streamAbortRef.current.signal,
+      );
+      await loadHistory("post-stream");
     } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") {
+        setRefreshMessage("Streaming canceled. Conversation refreshed.");
+        return;
+      }
       setErrorMessage(error instanceof Error ? error.message : "Assistant request failed.");
     } finally {
       setIsStreaming(false);
+      streamAbortRef.current = null;
     }
+  }
+
+  async function onRefreshClick() {
+    setErrorMessage("");
+    console.info("[AssistantRefresh] refresh button clicked", {
+      isStreaming,
+      isLoadingHistory,
+      at: Date.now(),
+    });
+    if (isStreaming && streamAbortRef.current) {
+      console.info("[AssistantRefresh] aborting active stream before refresh");
+      streamAbortRef.current.abort();
+    }
+    await loadHistory("manual");
   }
 
   return (
@@ -95,17 +185,24 @@ export function AssistantPage() {
       <section className="mt-6 rounded-xl bg-white p-5 shadow">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-semibold text-slate-900">Conversation</h2>
-          <button
-            type="button"
-            className="rounded-md border border-slate-300 px-3 py-1.5 text-sm text-slate-700"
-            onClick={loadHistory}
-            disabled={isLoadingHistory}
-          >
-            Refresh
-          </button>
+          <div className="flex items-center gap-3">
+            {lastRefreshedAt ? (
+              <span className="text-xs text-slate-500" aria-live="polite">
+                Last refreshed: {lastRefreshedAt}
+              </span>
+            ) : null}
+            <button
+              type="button"
+              className="rounded-md border border-slate-300 px-3 py-1.5 text-sm text-slate-700"
+              onClick={onRefreshClick}
+              disabled={isLoadingHistory}
+            >
+              {isLoadingHistory ? "Refreshing..." : isStreaming ? "Stop & Refresh" : "Refresh"}
+            </button>
+          </div>
         </div>
 
-        <div className="h-[420px] overflow-y-auto rounded-md border border-slate-200 bg-slate-50 p-4">
+        <div ref={conversationRef} className="h-[420px] overflow-y-auto rounded-md border border-slate-200 bg-slate-50 p-4">
           {messages.length === 0 ? <p className="text-sm text-slate-600">No messages yet.</p> : null}
           <div className="space-y-4">
             {messages.map((message, index) => (
@@ -139,6 +236,11 @@ export function AssistantPage() {
             {isStreaming ? "Streaming..." : "Send"}
           </button>
         </form>
+        {refreshMessage ? (
+          <p className={`mt-3 text-sm ${refreshMessage.includes("failed") ? "text-red-600" : "text-emerald-700"}`}>
+            {refreshMessage}
+          </p>
+        ) : null}
         {errorMessage ? <p className="mt-3 text-sm text-red-600">{errorMessage}</p> : null}
       </section>
     </main>

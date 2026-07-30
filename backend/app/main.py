@@ -1,4 +1,5 @@
 import logging
+from contextlib import asynccontextmanager
 from pathlib import Path
 from uuid import uuid4
 
@@ -11,18 +12,30 @@ from app.api.router import api_router
 from app.core.config import settings
 from app.core.logging import configure_logging
 from app.core.metrics import MetricsRegistry
-from app.database.base import Base
-from app.database.session import engine
 from app.models import approval, audit_log, conversation, document, notification, organization, ticket, user, workflow, workflow_run  # noqa: F401
 
 configure_logging()
 logger = logging.getLogger(__name__)
 metrics_registry = MetricsRegistry()
 
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    _ = app
+    Path(settings.documents_storage_path).mkdir(parents=True, exist_ok=True)
+    if settings.environment.lower() == "production" and (
+        not settings.jwt_secret or settings.jwt_secret.lower() in {"change-me", "default", "secret"}
+    ):
+        raise RuntimeError("JWT_SECRET must be set to a strong value in production.")
+    logger.info("application_started environment=%s version=%s", settings.environment, settings.app_version)
+    yield
+
+
 app = FastAPI(
     title=settings.app_name,
     version=settings.app_version,
     description="Production-ready API for AI Operations Command Center.",
+    lifespan=lifespan,
     docs_url="/docs",
     redoc_url="/redoc",
     openapi_url="/openapi.json",
@@ -46,24 +59,16 @@ app.add_middleware(
 app.include_router(api_router, prefix="/api/v1")
 
 
-@app.on_event("startup")
-def on_startup() -> None:
-    Path(settings.documents_storage_path).mkdir(parents=True, exist_ok=True)
-    if settings.environment.lower() == "production" and (
-        not settings.jwt_secret or settings.jwt_secret.lower() in {"change-me", "default", "secret"}
-    ):
-        raise RuntimeError("JWT_SECRET must be set to a strong value in production.")
-    if settings.environment != "test":
-        Base.metadata.create_all(bind=engine)
-    logger.info("application_started environment=%s version=%s", settings.environment, settings.app_version)
-
-
 @app.middleware("http")
 async def request_context_middleware(request: Request, call_next):
     request_id = request.headers.get("x-request-id", str(uuid4()))
     started_at = metrics_registry.start_timer()
     response = await call_next(request)
     response.headers["x-request-id"] = request_id
+    response.headers["x-content-type-options"] = "nosniff"
+    response.headers["x-frame-options"] = "DENY"
+    response.headers["referrer-policy"] = "strict-origin-when-cross-origin"
+    response.headers["permissions-policy"] = "geolocation=(), camera=(), microphone=()"
     metrics_registry.record(request.method, request.url.path, response.status_code, started_at)
     logger.info(
         "request_completed request_id=%s method=%s path=%s status=%s",

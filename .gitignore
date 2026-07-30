@@ -149,6 +149,7 @@ activemq-data/
 
 # Environments
 .env
+!.env.example
 .envrc
 .venv
 env/
@@ -223,3 +224,4 @@ dist/
 
 # Local document storage
 backend/storage/
+.refact/

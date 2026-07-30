@@ -12,6 +12,13 @@ services:
     depends_on:
       backend:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:5173', (res) => process.exit(res.statusCode < 500 ? 0 : 1)).on('error', () => process.exit(1));"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped
 
   backend:
     build:
@@ -22,11 +29,16 @@ services:
       - DATABASE_URL=postgresql+psycopg2://postgres:postgres@postgres:5432/ai_operations
       - VECTOR_DATABASE_URL=http://vector-db:6333
       - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - OPENAI_BASE_URL=${OPENAI_BASE_URL:-https://api.openai.com/v1}
       - OPENAI_MODEL=${OPENAI_MODEL:-gpt-4o-mini}
       - JWT_SECRET=${JWT_SECRET:-change-me}
       - JWT_EXPIRATION_MINUTES=${JWT_EXPIRATION_MINUTES:-60}
       - DOCUMENTS_STORAGE_PATH=/app/storage/documents
       - MAX_UPLOAD_SIZE_BYTES=${MAX_UPLOAD_SIZE_BYTES:-10485760}
+      - ENVIRONMENT=${ENVIRONMENT:-development}
+    command: >
+      sh -c "python scripts/run_migrations.py &&
+      uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2"
     ports:
       - "8000:8000"
     volumes:
@@ -35,13 +47,14 @@ services:
       postgres:
         condition: service_healthy
       vector-db:
-        condition: service_started
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health/liveness')"]
       interval: 10s
       timeout: 5s
       retries: 5
       start_period: 20s
+    restart: unless-stopped
 
   postgres:
     image: ankane/pgvector:latest
@@ -54,13 +67,13 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./database/init:/docker-entrypoint-initdb.d
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d ai_operations"]
       interval: 10s
       timeout: 5s
       retries: 5
       start_period: 10s
+    restart: unless-stopped
 
   vector-db:
     image: qdrant/qdrant:v1.10.1
@@ -69,6 +82,13 @@ services:
       - "6333:6333"
     volumes:
       - qdrant_data:/qdrant/storage
+    healthcheck:
+      test: ["CMD", "/qdrant/qdrant", "--version"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
 
 volumes:
   postgres_data:

@@ -23,6 +23,9 @@ RUN addgroup --system app && adduser --system --ingroup app app
 
 COPY --from=builder /opt/venv /opt/venv
 COPY app /app/app
+COPY alembic /app/alembic
+COPY alembic.ini /app/alembic.ini
+COPY scripts /app/scripts
 
 RUN mkdir -p /app/storage && chown -R app:app /app
 

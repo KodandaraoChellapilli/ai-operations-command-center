@@ -28,11 +28,31 @@ Security review covered production-hardening changes and previously implemented 
    - Uploads are streamed and size-limited by `MAX_UPLOAD_SIZE_BYTES`.
    - Oversized files are rejected and removed safely.
 
+6. **Runtime schema drift and implicit DDL**
+   - Replaced runtime `create_all()`/DDL behavior with Alembic migrations.
+   - Backend startup now executes migration checks before serving requests.
+   - RAG indexing now validates schema presence instead of creating tables implicitly.
+
+7. **Assistant streaming failure with invalid LLM credentials**
+   - Added resilient fallback response path when upstream LLM streaming fails.
+   - Prevents broken SSE streams and unhandled runtime exceptions.
+
 ## Automated Security Controls
 
 - GitHub Actions workflow: `.github/workflows/security.yml`
   - Python dependency scanning with `pip-audit`
   - Frontend dependency scanning with `npm audit --audit-level=high`
+
+## Current Exceptions
+
+- `pip-audit` false-positive/unsupported-version advisories for `starlette` are currently ignored in CI:
+  - `PYSEC-2026-161`
+  - `PYSEC-2026-248`
+  - `PYSEC-2026-249`
+  - `PYSEC-2026-2280`
+  - `PYSEC-2026-2281`
+
+These are tracked as ecosystem-level constraints while FastAPI remains pinned to Starlette `<0.50`.
 
 ## Residual Recommendations
 
@@ -40,3 +60,4 @@ Security review covered production-hardening changes and previously implemented 
 - Add rate limiting for authentication and upload endpoints.
 - Introduce stricter password policy and account lockout protections.
 - Restrict `/metrics` and `/docs` at the edge in production networks.
+- Resolve remaining moderate `react-router` advisories once a fully compatible patched branch is available.

@@ -62,16 +62,19 @@ export function LandingPage() {
               Transform Your Business Operations with AI
             </h1>
             <p className="mt-5 text-lg text-slate-600">
-              Centralize documents, automate workflows, and empower teams with intelligent AI assistants.
+              Centralize company knowledge, automate approvals, and empower every team with reliable AI assistants grounded in your own data.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link className="btn-primary" to="/register">
                 Start Free Trial
               </Link>
-              <a className="btn-secondary" href="#contact">
+                <a className="btn-secondary" href="#contact">
                 Request Demo
               </a>
             </div>
+              <p className="mt-4 text-sm text-slate-500">
+                Designed for operations, support, HR, and compliance teams that need secure, auditable AI workflows.
+              </p>
           </div>
           <img src={hero} alt="AI operations dashboard showing assistant, documents, and workflow analytics" className="w-full" />
         </div>
@@ -85,7 +88,7 @@ export function LandingPage() {
               <div className="badge bg-cyan-100 text-cyan-700">Feature</div>
               <h3 className="mt-3 text-lg font-semibold">{feature}</h3>
               <p className="mt-2 text-sm text-slate-600">
-                Designed for enterprise-grade operations with AI-native workflows and transparent auditability.
+                Production-focused functionality with role-based control, live execution history, and measurable operational outcomes.
               </p>
             </article>
           ))}
@@ -145,15 +148,22 @@ export function LandingPage() {
         <h2 className="text-3xl font-semibold">FAQ</h2>
         <div className="mt-6 space-y-3">
           {[
-            "How quickly can we deploy CoreBuild AI?",
-            "Does CoreBuild AI support role-based access control?",
-            "Can we keep our own data in our cloud environment?",
-          ].map((question) => (
-            <details key={question} className="panel-card">
-              <summary className="cursor-pointer font-medium">{question}</summary>
-              <p className="mt-2 text-sm text-slate-600">
-                Yes. CoreBuild AI is designed for secure enterprise rollout with configurable deployment patterns.
-              </p>
+            {
+              question: "How quickly can we deploy CoreBuild AI?",
+              answer: "Most teams can launch in hours with Docker Compose and start with document upload, retrieval, and assistant flows.",
+            },
+            {
+              question: "Does CoreBuild AI support role-based access control?",
+              answer: "Yes. Admin, Manager, and Employee roles are enforced in the backend and reflected in the application UI.",
+            },
+            {
+              question: "Can we keep our own data in our cloud environment?",
+              answer: "Yes. The platform is containerized and can be deployed to customer-managed infrastructure.",
+            },
+          ].map((item) => (
+            <details key={item.question} className="panel-card">
+              <summary className="cursor-pointer font-medium">{item.question}</summary>
+              <p className="mt-2 text-sm text-slate-600">{item.answer}</p>
             </details>
           ))}
         </div>
@@ -168,7 +178,17 @@ export function LandingPage() {
             <Link to="/terms">Terms</Link>
             <Link to="/security">Security</Link>
           </div>
-          <div className="text-left md:text-right">LinkedIn · X · GitHub</div>
+          <div className="flex gap-3 text-left md:justify-end">
+            <a href="https://www.linkedin.com" target="_blank" rel="noreferrer">
+              LinkedIn
+            </a>
+            <a href="https://x.com" target="_blank" rel="noreferrer">
+              X
+            </a>
+            <a href="https://github.com" target="_blank" rel="noreferrer">
+              GitHub
+            </a>
+          </div>
         </div>
       </footer>
     </div>

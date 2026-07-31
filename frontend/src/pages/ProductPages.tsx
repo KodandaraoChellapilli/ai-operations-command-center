@@ -4,6 +4,7 @@ import analyticsImage from "../assets/illustrations/analytics-overview.svg";
 import knowledgeImage from "../assets/illustrations/knowledge-base.svg";
 import settingsImage from "../assets/illustrations/settings-shield.svg";
 import { AppShell } from "../components/AppShell";
+import { StateBlock } from "../components/StateBlock";
 import { useToast } from "../components/ToastProvider";
 import { useAuth } from "../context/AuthContext";
 import { executeAgent, listAgentRuns, listAgents } from "../services/agentApi";
@@ -102,7 +103,11 @@ export function KnowledgeBasePage() {
     <AppShell
       title="Knowledge Base"
       subtitle="Curate, validate, and monitor internal knowledge collections powering RAG quality."
-      actions={<button className="btn-secondary" type="button" onClick={() => void loadDocuments()}>Refresh</button>}
+      actions={
+        <button className="btn-secondary" type="button" onClick={() => void loadDocuments()} disabled={isLoading}>
+          {isLoading ? "Refreshing..." : "Refresh"}
+        </button>
+      }
     >
       <section className="grid gap-4 xl:grid-cols-[1.2fr_1fr]">
         <article className="panel-card">
@@ -192,15 +197,19 @@ export function AgentsPage() {
   const [message, setMessage] = useState("");
   const [latestResult, setLatestResult] = useState<AgentExecutionResponse | null>(null);
   const [isExecuting, setIsExecuting] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   async function loadData() {
     if (!token) return;
+    setIsLoading(true);
     try {
       const [catalogData, runsData] = await Promise.all([listAgents(token), listAgentRuns(token)]);
       setCatalog(catalogData);
       setRuns(runsData);
     } catch (error) {
       showToast(error instanceof Error ? error.message : "Failed to load agents.", "error");
+    } finally {
+      setIsLoading(false);
     }
   }
 
@@ -229,12 +238,28 @@ export function AgentsPage() {
     <AppShell
       title="AI Agents"
       subtitle="Operate specialized agents for knowledge, workflow orchestration, support, and analytics."
-      actions={<button className="btn-secondary" type="button" onClick={() => void loadData()}>Refresh</button>}
+      actions={
+        <button className="btn-secondary" type="button" onClick={() => void loadData()} disabled={isLoading}>
+          {isLoading ? "Refreshing..." : "Refresh"}
+        </button>
+      }
     >
       <section className="grid gap-4 xl:grid-cols-[1.1fr_1fr]">
         <article className="panel-card">
           <h2 className="text-lg font-semibold">Agent fleet status</h2>
           <div className="mt-4 space-y-3">
+            {isLoading ? (
+              <>
+                <div className="skeleton h-16" />
+                <div className="skeleton h-16" />
+              </>
+            ) : null}
+            {!isLoading && catalog.length === 0 ? (
+              <StateBlock
+                title="No agents available"
+                description="Agent catalog is empty. Verify backend startup and retry refresh."
+              />
+            ) : null}
             {catalog.map((row) => (
               <div key={row.name} className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
                 <div>
@@ -322,7 +347,11 @@ export function AnalyticsPage() {
     <AppShell
       title="Analytics"
       subtitle="Measure adoption, quality, workflow outcomes, and operational cost efficiency."
-      actions={<button className="btn-secondary" type="button" onClick={() => void loadOverview()}>Refresh</button>}
+      actions={
+        <button className="btn-secondary" type="button" onClick={() => void loadOverview()} disabled={isLoading}>
+          {isLoading ? "Refreshing..." : "Refresh"}
+        </button>
+      }
     >
       <section className="grid gap-4 lg:grid-cols-4">
         {isLoading
@@ -334,6 +363,14 @@ export function AnalyticsPage() {
           </article>
         ))}
       </section>
+      {!isLoading && !overview ? (
+        <section className="mt-4">
+          <StateBlock
+            title="Analytics not available yet"
+            description="No analytics payload is available. Generate activity and refresh this page."
+          />
+        </section>
+      ) : null}
 
       <section className="mt-4 grid gap-4 xl:grid-cols-[1.2fr_1fr]">
         <article className="panel-card">
@@ -371,13 +408,17 @@ export function OrganizationSettingsPage() {
   const { showToast } = useToast();
   const [settings, setSettings] = useState<OrganizationSettings | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   async function loadSettings() {
     if (!token) return;
+    setIsLoading(true);
     try {
       setSettings(await fetchOrganizationSettings(token));
     } catch (error) {
       showToast(error instanceof Error ? error.message : "Failed to load organization settings.", "error");
+    } finally {
+      setIsLoading(false);
     }
   }
 
@@ -417,6 +458,14 @@ export function OrganizationSettingsPage() {
       <section className="grid gap-4 xl:grid-cols-[1.2fr_1fr]">
         <article className="panel-card space-y-4">
           <h2 className="text-lg font-semibold">Workspace profile</h2>
+          {isLoading ? <div className="skeleton h-24" /> : null}
+          {!isLoading && !settings ? (
+            <StateBlock
+              title="Settings unavailable"
+              description="Organization settings could not be loaded. Check permissions and retry."
+              tone="warning"
+            />
+          ) : null}
           <div className="grid gap-3 md:grid-cols-2">
             <label className="text-sm text-slate-600">
               Organization name
@@ -466,13 +515,17 @@ export function UserManagementPage() {
   const [query, setQuery] = useState("");
   const [inviteForm, setInviteForm] = useState({ name: "", email: "", password: "", role: "Employee" as RoleType });
   const [isInviting, setIsInviting] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   async function loadUsers() {
     if (!token) return;
+    setIsLoading(true);
     try {
       setUsers(await listOrganizationUsers(token));
     } catch (error) {
       showToast(error instanceof Error ? error.message : "Failed to load users.", "error");
+    } finally {
+      setIsLoading(false);
     }
   }
 
@@ -532,7 +585,11 @@ export function UserManagementPage() {
     <AppShell
       title="User Management"
       subtitle="Invite teammates, manage roles, and enforce access boundaries across your organization."
-      actions={<button className="btn-secondary" type="button" onClick={() => void loadUsers()}>Refresh</button>}
+      actions={
+        <button className="btn-secondary" type="button" onClick={() => void loadUsers()} disabled={isLoading}>
+          {isLoading ? "Refreshing..." : "Refresh"}
+        </button>
+      }
     >
       <section className="panel-card space-y-4">
         <div className="grid gap-3 md:grid-cols-4">
@@ -555,6 +612,13 @@ export function UserManagementPage() {
           <input className="input-base max-w-xs" placeholder="Search users..." value={query} onChange={(event) => setQuery(event.target.value)} />
         </div>
         <div className="mt-4 overflow-x-auto">
+          {isLoading ? <div className="skeleton h-24" /> : null}
+          {!isLoading && filteredUsers.length === 0 ? (
+            <StateBlock
+              title="No users found"
+              description="No users match your current search. Try a different search or invite a new user."
+            />
+          ) : null}
           <table className="min-w-full text-sm">
             <thead>
               <tr className="border-b border-slate-200 text-left text-slate-500">
@@ -617,13 +681,17 @@ export function BillingPage() {
   const { showToast } = useToast();
   const [summary, setSummary] = useState<BillingSummary | null>(null);
   const [isUpdating, setIsUpdating] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   async function loadSummary() {
     if (!token) return;
+    setIsLoading(true);
     try {
       setSummary(await fetchBillingSummary(token));
     } catch (error) {
       showToast(error instanceof Error ? error.message : "Failed to load billing summary.", "error");
+    } finally {
+      setIsLoading(false);
     }
   }
 
@@ -654,7 +722,11 @@ export function BillingPage() {
     <AppShell
       title="Billing"
       subtitle="Manage plans, invoices, and usage quotas. Payment provider can remain unconfigured."
-      actions={<button className="btn-secondary" type="button" onClick={() => void loadSummary()}>Refresh</button>}
+      actions={
+        <button className="btn-secondary" type="button" onClick={() => void loadSummary()} disabled={isLoading}>
+          {isLoading ? "Refreshing..." : "Refresh"}
+        </button>
+      }
     >
       <section className="grid gap-4 lg:grid-cols-3">
         <article className="panel-card lg:col-span-2">
@@ -689,6 +761,20 @@ export function BillingPage() {
           </div>
         </article>
       </section>
+      {isLoading ? (
+        <section className="mt-4">
+          <div className="skeleton h-20" />
+        </section>
+      ) : null}
+      {!isLoading && !summary ? (
+        <section className="mt-4">
+          <StateBlock
+            title="Billing summary unavailable"
+            description="Billing data could not be loaded. Refresh after confirming organization access."
+            tone="warning"
+          />
+        </section>
+      ) : null}
     </AppShell>
   );
 }
@@ -737,7 +823,15 @@ export function NotificationsPage() {
   }
 
   return (
-    <AppShell title="Notifications" subtitle="Stay current on approvals, ingestion results, and AI operations alerts." actions={<button className="btn-secondary" onClick={() => void loadNotifications()} type="button">Refresh</button>}>
+    <AppShell
+      title="Notifications"
+      subtitle="Stay current on approvals, ingestion results, and AI operations alerts."
+      actions={
+        <button className="btn-secondary" onClick={() => void loadNotifications()} type="button" disabled={isLoading}>
+          {isLoading ? "Refreshing..." : "Refresh"}
+        </button>
+      }
+    >
       <section className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
         <article className="panel-card">
           <h2 className="text-lg font-semibold">Recent notifications</h2>
@@ -746,6 +840,13 @@ export function NotificationsPage() {
               <div className="skeleton h-12" />
               <div className="skeleton h-12" />
               <div className="skeleton h-12" />
+            </div>
+          ) : notifications.length === 0 ? (
+            <div className="mt-4">
+              <StateBlock
+                title="No notifications yet"
+                description="New workflow approvals and assistant events will appear here."
+              />
             </div>
           ) : (
             <div className="mt-4 space-y-3">

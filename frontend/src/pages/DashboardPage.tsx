@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import welcomeIllustration from "../assets/illustrations/dashboard-welcome.svg";
 import { AppShell } from "../components/AppShell";
+import { StateBlock } from "../components/StateBlock";
 import { useToast } from "../components/ToastProvider";
 import { useAuth } from "../context/AuthContext";
 import { fetchConversationHistory } from "../services/assistantApi";
@@ -208,7 +209,12 @@ export function DashboardPage() {
               <div className="skeleton h-10" />
             </div>
           ) : documents.length === 0 ? (
-            <p className="mt-4 text-sm text-slate-600">No documents uploaded yet. Add your first policy or SOP.</p>
+            <div className="mt-4">
+              <StateBlock
+                title="No documents uploaded yet"
+                description="Upload your first policy or SOP to activate retrieval and AI answers."
+              />
+            </div>
           ) : (
             <div className="mt-4 overflow-x-auto">
               <table className="min-w-full text-sm">

@@ -134,6 +134,14 @@ export function AppShell({ title, subtitle, actions, children }: AppShellProps) 
   return (
     <div className="app-shell">
       <div className="mx-auto flex min-h-screen max-w-[1400px]">
+        {isNavOpen ? (
+          <button
+            type="button"
+            aria-label="Close navigation"
+            className="fixed inset-0 z-30 bg-slate-900/40 md:hidden"
+            onClick={() => setIsNavOpen(false)}
+          />
+        ) : null}
         <aside
           className={`fixed inset-y-0 left-0 z-40 w-72 transform border-r border-slate-200 bg-white/95 p-4 shadow-xl backdrop-blur transition md:static md:translate-x-0 md:shadow-none ${
             isNavOpen ? "translate-x-0" : "-translate-x-full"

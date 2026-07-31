@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type DragEvent } from "react";
 import uploadFlow from "../assets/illustrations/upload-flow.svg";
 import { AppShell } from "../components/AppShell";
+import { StateBlock } from "../components/StateBlock";
 import { useToast } from "../components/ToastProvider";
 import { useAuth } from "../context/AuthContext";
 import { deleteDocument, downloadDocument, listDocuments, uploadDocument } from "../services/documentApi";
@@ -141,7 +142,12 @@ export function DocumentsPage() {
               <div className="skeleton h-10" />
             </div>
           ) : filteredDocuments.length === 0 ? (
-            <p className="mt-4 text-sm text-slate-600">No documents match your filters yet.</p>
+            <div className="mt-4">
+              <StateBlock
+                title="No documents match current filters"
+                description="Try clearing filters or upload a new document to continue."
+              />
+            </div>
           ) : (
             <div className="mt-4 overflow-x-auto">
               <table className="min-w-full text-sm">

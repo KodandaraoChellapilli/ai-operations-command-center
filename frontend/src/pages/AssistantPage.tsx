@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import assistantAvatar from "../assets/avatars/assistant-avatar.svg";
 import { AppShell } from "../components/AppShell";
+import { StateBlock } from "../components/StateBlock";
 import { useToast } from "../components/ToastProvider";
 import { useAuth } from "../context/AuthContext";
 import { fetchConversationHistory, streamAssistantResponse, type HistorySource } from "../services/assistantApi";
@@ -336,8 +337,16 @@ export function AssistantPage() {
               onChange={(event) => setSearchTerm(event.target.value)}
             />
             <div className="mt-3 max-h-64 space-y-2 overflow-y-auto">
-              {filteredHistory.length === 0 ? (
-                <p className="text-sm text-slate-500">No matching conversations.</p>
+              {isLoadingHistory ? (
+                <>
+                  <div className="skeleton h-16" />
+                  <div className="skeleton h-16" />
+                </>
+              ) : filteredHistory.length === 0 ? (
+                <StateBlock
+                  title="No matching conversations"
+                  description={searchTerm ? "Try a broader search term." : "Start a conversation and it will appear here."}
+                />
               ) : (
                 filteredHistory.slice(0, 10).map((item) => (
                   <button

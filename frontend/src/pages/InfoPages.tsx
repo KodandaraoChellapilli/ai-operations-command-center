@@ -62,9 +62,15 @@ export function SecurityPage() {
 export function ContactPage() {
   return (
     <InfoLayout title="Contact" description="Connect with CoreBuild AI for product demos, support, or partnerships.">
-      <p>Email: support@corebuildai.com</p>
-      <p>Sales: sales@corebuildai.com</p>
-      <p>Documentation portal: docs.corebuildai.com</p>
+      <p>
+        Support: <a className="text-blue-700 underline" href="mailto:support@corebuildai.com">support@corebuildai.com</a>
+      </p>
+      <p>
+        Sales: <a className="text-blue-700 underline" href="mailto:sales@corebuildai.com">sales@corebuildai.com</a>
+      </p>
+      <p>
+        Documentation: <a className="text-blue-700 underline" href="http://localhost:8000/docs" target="_blank" rel="noreferrer">API docs</a>
+      </p>
     </InfoLayout>
   );
 }

@@ -53,7 +53,7 @@
   }
 
   .btn {
-    @apply inline-flex items-center justify-center rounded-xl px-4 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex items-center justify-center rounded-xl px-4 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   .btn-primary {
@@ -90,6 +90,10 @@
 
   .sidebar-link-active {
     @apply bg-blue-50 text-blue-700 shadow-sm;
+  }
+
+  .state-block {
+    @apply rounded-xl border px-4 py-3;
   }
 
   .hero-grid {

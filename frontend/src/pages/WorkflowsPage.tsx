@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { AppShell } from "../components/AppShell";
+import { StateBlock } from "../components/StateBlock";
 import { useToast } from "../components/ToastProvider";
 import { useAuth } from "../context/AuthContext";
 import {
@@ -151,7 +152,11 @@ export function WorkflowsPage() {
     <AppShell
       title="Workflows"
       subtitle="Create, manage, and execute organization workflows with ticket-linked history."
-      actions={<button className="btn-secondary" type="button" onClick={() => void loadData()}>Refresh</button>}
+      actions={
+        <button className="btn-secondary" type="button" onClick={() => void loadData()} disabled={isLoading}>
+          {isLoading ? "Refreshing..." : "Refresh"}
+        </button>
+      }
     >
       <section className="grid gap-4 xl:grid-cols-[1.35fr_1fr]">
         <article className="panel-card">
@@ -185,6 +190,13 @@ export function WorkflowsPage() {
             <div className="mt-4 space-y-2">
               <div className="skeleton h-12" />
               <div className="skeleton h-12" />
+            </div>
+          ) : definitions.length === 0 ? (
+            <div className="mt-4">
+              <StateBlock
+                title="No workflows yet"
+                description="Create your first workflow definition to start automation runs."
+              />
             </div>
           ) : (
             <div className="mt-4 space-y-3">
@@ -284,9 +296,21 @@ export function WorkflowsPage() {
                 </option>
               ))}
             </select>
-            <button className="btn-primary w-full" type="button" onClick={() => void onExecuteWorkflow()} disabled={!selectedWorkflowName || !selectedTicketId}>
+            <button
+              className="btn-primary w-full"
+              type="button"
+              onClick={() => void onExecuteWorkflow()}
+              disabled={!selectedWorkflowName || !selectedTicketId}
+            >
               Execute
             </button>
+            {definitions.length === 0 || tickets.length === 0 ? (
+              <StateBlock
+                title="Execution requires workflow + ticket"
+                description="Create at least one workflow definition and one ticket before running automation."
+                tone="warning"
+              />
+            ) : null}
           </div>
 
           <h3 className="mt-5 text-sm font-semibold text-slate-700">Create ticket</h3>

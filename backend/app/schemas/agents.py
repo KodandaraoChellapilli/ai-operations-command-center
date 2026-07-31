@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from pydantic import BaseModel, Field
 
 
@@ -12,3 +14,21 @@ class AgentOrchestrateResponse(BaseModel):
     support_summary: str | None = None
     workflow_summary: str | None = None
     analytics_summary: str | None = None
+
+
+class AgentCatalogItem(BaseModel):
+    name: str
+    display_name: str
+    description: str
+    status: str
+
+
+class AgentRunResponse(BaseModel):
+    id: int
+    organization_id: int
+    requested_by_user_id: int
+    message: str
+    selected_agent: str
+    response: str
+    status: str
+    created_at: datetime

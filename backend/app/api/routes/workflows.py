@@ -1,17 +1,20 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
-from app.api.deps.auth import get_current_user
+from app.api.deps.auth import get_current_user, require_role
 from app.database.session import get_db
 from app.models.user import User
+from app.schemas.auth import RoleType
 from app.schemas.workflow import (
     ApprovalDecisionRequest,
     ApprovalResponse,
     AuditLogResponse,
+    CreateWorkflowDefinitionRequest,
     CreateTicketRequest,
     NotificationResponse,
     TicketResponse,
     TriggerWorkflowRequest,
+    UpdateWorkflowDefinitionRequest,
     UpdateTicketStatusRequest,
     WorkflowDefinitionResponse,
     WorkflowRunResponse,
@@ -38,6 +41,67 @@ def list_definitions(user: User = Depends(get_current_user), db: Session = Depen
         )
         for workflow in workflows
     ]
+
+
+@router.post("/definitions", response_model=WorkflowDefinitionResponse, status_code=status.HTTP_201_CREATED)
+def create_definition(
+    payload: CreateWorkflowDefinitionRequest,
+    user: User = Depends(require_role({RoleType.ADMIN, RoleType.MANAGER})),
+    db: Session = Depends(get_db),
+) -> WorkflowDefinitionResponse:
+    engine = WorkflowEngine(db)
+    try:
+        workflow = engine.create_workflow_definition(
+            user=user,
+            name=payload.name,
+            trigger=payload.trigger,
+            action=payload.action,
+            status=payload.status,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc))
+    return WorkflowDefinitionResponse.model_validate(workflow, from_attributes=True)
+
+
+@router.patch("/definitions/{workflow_id}", response_model=WorkflowDefinitionResponse)
+def update_definition(
+    workflow_id: int,
+    payload: UpdateWorkflowDefinitionRequest,
+    user: User = Depends(require_role({RoleType.ADMIN, RoleType.MANAGER})),
+    db: Session = Depends(get_db),
+) -> WorkflowDefinitionResponse:
+    engine = WorkflowEngine(db)
+    try:
+        workflow = engine.update_workflow_definition(
+            user=user,
+            workflow_id=workflow_id,
+            trigger=payload.trigger,
+            action=payload.action,
+            status=payload.status,
+        )
+    except LookupError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc))
+    except PermissionError as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc))
+    return WorkflowDefinitionResponse.model_validate(workflow, from_attributes=True)
+
+
+@router.delete("/definitions/{workflow_id}")
+def delete_definition(
+    workflow_id: int,
+    user: User = Depends(require_role({RoleType.ADMIN, RoleType.MANAGER})),
+    db: Session = Depends(get_db),
+) -> dict[str, str]:
+    engine = WorkflowEngine(db)
+    try:
+        engine.delete_workflow_definition(user=user, workflow_id=workflow_id)
+    except LookupError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc))
+    except PermissionError as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc))
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
+    return {"message": "Workflow deleted successfully."}
 
 
 @router.post("/tickets", response_model=TicketResponse, status_code=status.HTTP_201_CREATED)
@@ -146,6 +210,38 @@ def list_notifications(
     engine = WorkflowEngine(db)
     notifications = engine.list_notifications(user)
     return [NotificationResponse.model_validate(item, from_attributes=True) for item in notifications]
+
+
+@router.patch("/notifications/{notification_id}/read", response_model=NotificationResponse)
+def mark_notification_read(
+    notification_id: int,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> NotificationResponse:
+    engine = WorkflowEngine(db)
+    try:
+        notification = engine.mark_notification_read(user=user, notification_id=notification_id)
+    except LookupError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc))
+    except PermissionError as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc))
+    return NotificationResponse.model_validate(notification, from_attributes=True)
+
+
+@router.delete("/notifications/{notification_id}")
+def delete_notification(
+    notification_id: int,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> dict[str, str]:
+    engine = WorkflowEngine(db)
+    try:
+        engine.delete_notification(user=user, notification_id=notification_id)
+    except LookupError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc))
+    except PermissionError as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc))
+    return {"message": "Notification deleted successfully."}
 
 
 @router.get("/audit-logs", response_model=list[AuditLogResponse])

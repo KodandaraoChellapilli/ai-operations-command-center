@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import collaboration from "../assets/images/team-collaboration.svg";
+import { BrandLogo } from "../components/BrandLogo";
 import { useAuth } from "../context/AuthContext";
 
 export function RegisterPage() {
@@ -33,13 +35,26 @@ export function RegisterPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md items-center px-4">
-      <form className="w-full space-y-4 rounded-xl bg-white p-6 shadow" onSubmit={onSubmit}>
-        <h1 className="text-2xl font-semibold text-slate-900">Register</h1>
+    <main className="mx-auto grid min-h-screen max-w-6xl gap-8 px-4 py-8 lg:grid-cols-2 lg:items-center">
+      <section className="panel-card hidden lg:block">
+        <BrandLogo />
+        <h1 className="mt-5 text-3xl font-semibold">Build your AI operations workspace</h1>
+        <p className="mt-2 text-slate-600">
+          Create your organization and launch document intelligence, AI assistants, and workflow automation.
+        </p>
+        <img
+          src={collaboration}
+          alt="Business team launching AI operations workspace"
+          className="mt-6 w-full rounded-xl border border-slate-200"
+        />
+      </section>
+      <form className="panel-card w-full space-y-4" onSubmit={onSubmit}>
+        <BrandLogo compact />
+        <h2 className="text-2xl font-semibold text-slate-900">Create account</h2>
         <label className="block">
-          <span className="mb-1 block text-sm text-slate-700">Name</span>
+          <span className="mb-1 block text-sm text-slate-700">Full name</span>
           <input
-            className="w-full rounded-md border border-slate-300 px-3 py-2"
+            className="input-base"
             value={name}
             onChange={(event) => setName(event.target.value)}
             minLength={2}
@@ -47,9 +62,9 @@ export function RegisterPage() {
           />
         </label>
         <label className="block">
-          <span className="mb-1 block text-sm text-slate-700">Email</span>
+          <span className="mb-1 block text-sm text-slate-700">Work email</span>
           <input
-            className="w-full rounded-md border border-slate-300 px-3 py-2"
+            className="input-base"
             type="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
@@ -59,7 +74,7 @@ export function RegisterPage() {
         <label className="block">
           <span className="mb-1 block text-sm text-slate-700">Password</span>
           <input
-            className="w-full rounded-md border border-slate-300 px-3 py-2"
+            className="input-base"
             type="password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
@@ -68,9 +83,9 @@ export function RegisterPage() {
           />
         </label>
         <label className="block">
-          <span className="mb-1 block text-sm text-slate-700">Organization</span>
+          <span className="mb-1 block text-sm text-slate-700">Organization name</span>
           <input
-            className="w-full rounded-md border border-slate-300 px-3 py-2"
+            className="input-base"
             value={organizationName}
             onChange={(event) => setOrganizationName(event.target.value)}
             minLength={2}
@@ -79,7 +94,7 @@ export function RegisterPage() {
         </label>
         {error ? <p className="text-sm text-red-600">{error}</p> : null}
         <button
-          className="w-full rounded-md bg-slate-900 px-3 py-2 text-white disabled:opacity-60"
+          className="btn-primary w-full"
           type="submit"
           disabled={isSubmitting}
         >
@@ -87,9 +102,20 @@ export function RegisterPage() {
         </button>
         <p className="text-sm text-slate-600">
           Already have an account?{" "}
-          <Link className="text-slate-900 underline" to="/login">
+          <Link className="font-medium text-blue-700 hover:text-blue-800" to="/login">
             Login
           </Link>
+        </p>
+        <p className="text-xs text-slate-500">
+          By creating an account, you agree to our{" "}
+          <Link className="text-slate-700 underline" to="/terms">
+            Terms
+          </Link>{" "}
+          and{" "}
+          <Link className="text-slate-700 underline" to="/privacy">
+            Privacy Policy
+          </Link>
+          .
         </p>
       </form>
     </main>

@@ -56,6 +56,20 @@ def download_document(
     return FileResponse(path=file_path, media_type=document.content_type, filename=document.filename)
 
 
+@router.get("/{document_id}", response_model=DocumentResponse)
+def get_document_metadata(
+    document_id: int,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> DocumentResponse:
+    document_service = DocumentService(db)
+    try:
+        document = document_service.get_document(user, document_id)
+        return DocumentResponse.model_validate(document)
+    except LookupError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc))
+
+
 @router.delete("/{document_id}")
 def delete_document(
     document_id: int,

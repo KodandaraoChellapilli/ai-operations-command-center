@@ -74,3 +74,15 @@ export async function downloadDocument(token: string, documentId: number, filena
   link.remove();
   URL.revokeObjectURL(url);
 }
+
+export async function getDocumentMetadata(token: string, documentId: number): Promise<DocumentItem> {
+  const response = await fetch(`${API_BASE_URL}/api/v1/documents/${documentId}`, {
+    headers: {
+      Authorization: `Bearer ${token}`
+    }
+  });
+  if (!response.ok) {
+    return parseError(response);
+  }
+  return response.json() as Promise<DocumentItem>;
+}

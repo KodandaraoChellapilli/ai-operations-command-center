@@ -13,10 +13,14 @@ async function parseError(response: Response): Promise<never> {
   throw new Error(message);
 }
 
-export async function fetchConversationHistory(token: string): Promise<ConversationItem[]> {
+export type HistorySource = "initial" | "manual" | "post-stream";
+
+export async function fetchConversationHistory(
+  token: string,
+  source: HistorySource = "manual",
+): Promise<ConversationItem[]> {
   const cacheBuster = Date.now();
-  const url = `${API_BASE_URL}/api/v1/assistant/history?ts=${cacheBuster}`;
-  console.info("[AssistantRefresh] sending history request", { url, at: cacheBuster });
+  const url = `${API_BASE_URL}/api/v1/assistant/history?ts=${cacheBuster}&source=${source}`;
   const response = await fetch(url, {
     cache: "no-store",
     headers: {
@@ -28,11 +32,6 @@ export async function fetchConversationHistory(token: string): Promise<Conversat
     return parseError(response);
   }
   const body = (await response.json()) as ConversationItem[];
-  console.info("[AssistantRefresh] history response received", {
-    status: response.status,
-    count: body.length,
-    at: Date.now(),
-  });
   return body;
 }
 

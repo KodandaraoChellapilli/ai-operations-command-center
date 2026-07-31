@@ -69,6 +69,46 @@ class AuthService:
         token = create_access_token(str(user.id))
         return AuthTokenResponse(access_token=token, user=self._to_user_response(user, organization))
 
+    def list_organization_users(self, requesting_user: User) -> list[UserResponse]:
+        organization = self.db.get(Organization, requesting_user.organization_id)
+        users = list(
+            self.db.scalars(
+                select(User)
+                .where(User.organization_id == requesting_user.organization_id)
+                .order_by(User.created_at.desc(), User.id.desc())
+            )
+        )
+        return [self._to_user_response(user, organization) for user in users]
+
+    def update_organization_user(
+        self,
+        requesting_user: User,
+        user_id: int,
+        name: str | None = None,
+        role: str | None = None,
+    ) -> UserResponse:
+        user = self.db.get(User, user_id)
+        if user is None or user.organization_id != requesting_user.organization_id:
+            raise LookupError("User not found.")
+        if name:
+            user.name = name
+        if role:
+            user.role = role
+        self.db.add(user)
+        self.db.commit()
+        self.db.refresh(user)
+        organization = self.db.get(Organization, requesting_user.organization_id)
+        return self._to_user_response(user, organization)
+
+    def delete_organization_user(self, requesting_user: User, user_id: int) -> None:
+        user = self.db.get(User, user_id)
+        if user is None or user.organization_id != requesting_user.organization_id:
+            raise LookupError("User not found.")
+        if user.id == requesting_user.id:
+            raise ValueError("You cannot delete your own account.")
+        self.db.delete(user)
+        self.db.commit()
+
     @staticmethod
     def _to_user_response(user: User, organization: Organization) -> UserResponse:
         return UserResponse(

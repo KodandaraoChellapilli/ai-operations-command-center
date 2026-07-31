@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import assistantAvatar from "../assets/avatars/assistant-avatar.svg";
+import { AppShell } from "../components/AppShell";
+import { useToast } from "../components/ToastProvider";
 import { useAuth } from "../context/AuthContext";
-import { fetchConversationHistory, streamAssistantResponse } from "../services/assistantApi";
+import { fetchConversationHistory, streamAssistantResponse, type HistorySource } from "../services/assistantApi";
 import type { ConversationItem } from "../types/assistant";
 
 type ChatMessage = {
@@ -11,9 +13,11 @@ type ChatMessage = {
 
 export function AssistantPage() {
   const { token } = useAuth();
+  const { showToast } = useToast();
   const [history, setHistory] = useState<ConversationItem[]>([]);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [question, setQuestion] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
   const [isLoadingHistory, setIsLoadingHistory] = useState(false);
   const [isStreaming, setIsStreaming] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -23,7 +27,7 @@ export function AssistantPage() {
   const refreshInFlightRef = useRef(false);
   const streamAbortRef = useRef<AbortController | null>(null);
 
-  async function loadHistory(source: "initial" | "manual" | "post-stream" = "manual") {
+  async function loadHistory(source: HistorySource = "manual") {
     if (!token) {
       if (source === "manual") {
         setRefreshMessage("You are not authenticated. Please sign in again.");
@@ -48,17 +52,11 @@ export function AssistantPage() {
 
     setIsLoadingHistory(true);
     if (source === "manual") {
-      console.info("[AssistantRefresh] button click accepted", { source, at: startedAt });
       setRefreshMessage("Refreshing conversation...");
     }
 
     try {
-      const records = await fetchConversationHistory(token);
-      console.info("[AssistantRefresh] applying history to state", {
-        source,
-        records: records.length,
-        at: Date.now(),
-      });
+      const records = await fetchConversationHistory(token, source);
       setHistory(records);
       const mapped = records
         .slice()
@@ -86,6 +84,7 @@ export function AssistantPage() {
       }
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : "Failed to load history.");
+      showToast("Conversation refresh failed.", "error");
       if (source === "manual") {
         setRefreshMessage("Refresh failed. Please try again.");
       }
@@ -145,12 +144,14 @@ export function AssistantPage() {
         streamAbortRef.current.signal,
       );
       await loadHistory("post-stream");
+      showToast("Assistant response completed.", "success");
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") {
         setRefreshMessage("Streaming canceled. Conversation refreshed.");
         return;
       }
       setErrorMessage(error instanceof Error ? error.message : "Assistant request failed.");
+      showToast("Assistant request failed.", "error");
     } finally {
       setIsStreaming(false);
       streamAbortRef.current = null;
@@ -159,70 +160,129 @@ export function AssistantPage() {
 
   async function onRefreshClick() {
     setErrorMessage("");
-    console.info("[AssistantRefresh] refresh button clicked", {
-      isStreaming,
-      isLoadingHistory,
-      at: Date.now(),
-    });
     if (isStreaming && streamAbortRef.current) {
-      console.info("[AssistantRefresh] aborting active stream before refresh");
       streamAbortRef.current.abort();
     }
     await loadHistory("manual");
+    showToast("Conversation synchronized with backend.", "info");
+  }
+
+  const filteredHistory = useMemo(
+    () =>
+      history.filter(
+        (item) =>
+          item.question.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          item.answer.toLowerCase().includes(searchTerm.toLowerCase()),
+      ),
+    [history, searchTerm],
+  );
+
+  async function onRegenerate() {
+    const latestQuestion = history[0]?.question ?? "";
+    if (!latestQuestion) {
+      return;
+    }
+    setQuestion(latestQuestion);
+    showToast("Latest question restored. Press Send to regenerate.", "info");
+  }
+
+  function renderMessageContent(content: string) {
+    if (!content.includes("```")) {
+      return <p className="whitespace-pre-wrap leading-relaxed">{content}</p>;
+    }
+    const segments = content.split("```");
+    return (
+      <div className="space-y-3">
+        {segments.map((segment, index) =>
+          index % 2 === 0 ? (
+            <p key={`${segment}-${index}`} className="whitespace-pre-wrap leading-relaxed">
+              {segment}
+            </p>
+          ) : (
+            <pre key={`${segment}-${index}`} className="overflow-x-auto rounded-xl bg-slate-900 p-3 text-xs text-slate-100">
+              <code>{segment}</code>
+            </pre>
+          ),
+        )}
+      </div>
+    );
   }
 
   return (
-    <main className="mx-auto max-w-5xl px-6 py-10">
-      <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-semibold text-slate-900">AI Assistant</h1>
-        <Link className="rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-700" to="/dashboard">
-          Back to Dashboard
-        </Link>
-      </div>
-
-      <p className="mt-3 text-slate-600">Ask questions and get responses grounded in indexed company documents.</p>
-
-      <section className="mt-6 rounded-xl bg-white p-5 shadow">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-slate-900">Conversation</h2>
-          <div className="flex items-center gap-3">
-            {lastRefreshedAt ? (
-              <span className="text-xs text-slate-500" aria-live="polite">
-                Last refreshed: {lastRefreshedAt}
-              </span>
-            ) : null}
-            <button
-              type="button"
-              className="rounded-md border border-slate-300 px-3 py-1.5 text-sm text-slate-700"
-              onClick={onRefreshClick}
-              disabled={isLoadingHistory}
-            >
-              {isLoadingHistory ? "Refreshing..." : isStreaming ? "Stop & Refresh" : "Refresh"}
-            </button>
+    <AppShell
+      title="AI Assistant"
+      subtitle="Ask anything about your company knowledge."
+      actions={
+        <>
+          <button type="button" className="btn-secondary" onClick={onRegenerate} disabled={isStreaming}>
+            Regenerate response
+          </button>
+          <button type="button" className="btn-secondary" onClick={onRefreshClick} disabled={isLoadingHistory}>
+            {isLoadingHistory ? "Refreshing..." : isStreaming ? "Stop & Refresh" : "Refresh"}
+          </button>
+        </>
+      }
+    >
+      <section className="grid gap-4 xl:grid-cols-[1.3fr_1fr]">
+        <article className="panel-card">
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="text-lg font-semibold text-slate-900">Conversation</h2>
+            <div className="flex items-center gap-3">
+              {lastRefreshedAt ? (
+                <span className="text-xs text-slate-500" aria-live="polite">
+                  Last refreshed: {lastRefreshedAt}
+                </span>
+              ) : null}
+            </div>
           </div>
-        </div>
 
-        <div ref={conversationRef} className="h-[420px] overflow-y-auto rounded-md border border-slate-200 bg-slate-50 p-4">
-          {messages.length === 0 ? <p className="text-sm text-slate-600">No messages yet.</p> : null}
+          <div ref={conversationRef} className="h-[460px] overflow-y-auto rounded-xl border border-slate-200 bg-slate-50 p-4">
+            {messages.length === 0 ? (
+              <div className="mx-auto mt-20 max-w-md text-center">
+                <img src={assistantAvatar} alt="AI assistant avatar" className="mx-auto h-14 w-14" />
+                <p className="mt-4 text-base font-medium text-slate-900">Ask anything about your company knowledge.</p>
+                <p className="mt-2 text-sm text-slate-600">Try one of the suggested prompts from the right panel.</p>
+              </div>
+            ) : null}
           <div className="space-y-4">
             {messages.map((message, index) => (
               <div
                 key={`${message.role}-${index}`}
-                className={`max-w-[90%] rounded-lg px-3 py-2 text-sm ${
+                className={`max-w-[90%] rounded-xl px-3 py-2 text-sm ${
                   message.role === "user"
-                    ? "ml-auto bg-slate-900 text-white"
-                    : "bg-white text-slate-900 border border-slate-200"
+                    ? "ml-auto bg-blue-600 text-white"
+                    : "border border-slate-200 bg-white text-slate-900"
                 }`}
               >
-                {message.content}
+                <div className="mb-2 flex items-center gap-2 text-xs font-medium opacity-80">
+                  {message.role === "assistant" ? (
+                    <img src={assistantAvatar} alt="Assistant avatar" className="h-5 w-5 rounded-md" />
+                  ) : (
+                    <span className="inline-flex h-5 w-5 items-center justify-center rounded-md bg-blue-200 text-blue-900">U</span>
+                  )}
+                  {message.role === "assistant" ? "CoreBuild AI Assistant" : "You"}
+                </div>
+                {renderMessageContent(message.content)}
+                {message.role === "assistant" && message.content ? (
+                  <button
+                    type="button"
+                    className="mt-3 text-xs font-medium text-blue-700"
+                    onClick={() => {
+                      void navigator.clipboard.writeText(message.content);
+                      showToast("Response copied to clipboard.", "success");
+                    }}
+                  >
+                    Copy response
+                  </button>
+                ) : null}
               </div>
             ))}
           </div>
         </div>
 
-        <form className="mt-4 flex gap-3" onSubmit={onSubmit}>
+          <form className="mt-4 flex gap-3" onSubmit={onSubmit}>
           <input
-            className="w-full rounded-md border border-slate-300 px-3 py-2"
+            className="input-base"
             value={question}
             onChange={(event) => setQuestion(event.target.value)}
             placeholder="Ask about policies, procedures, or company documents..."
@@ -230,19 +290,71 @@ export function AssistantPage() {
           />
           <button
             type="submit"
-            className="rounded-md bg-slate-900 px-4 py-2 text-white disabled:opacity-60"
+            className="btn-primary"
             disabled={isStreaming || !question.trim()}
           >
             {isStreaming ? "Streaming..." : "Send"}
           </button>
-        </form>
-        {refreshMessage ? (
-          <p className={`mt-3 text-sm ${refreshMessage.includes("failed") ? "text-red-600" : "text-emerald-700"}`}>
-            {refreshMessage}
-          </p>
-        ) : null}
-        {errorMessage ? <p className="mt-3 text-sm text-red-600">{errorMessage}</p> : null}
+          </form>
+          {isStreaming ? <p className="mt-2 text-xs text-blue-700">Assistant is typing...</p> : null}
+          {refreshMessage ? (
+            <p className={`mt-3 text-sm ${refreshMessage.includes("failed") ? "text-red-600" : "text-emerald-700"}`}>
+              {refreshMessage}
+            </p>
+          ) : null}
+          {errorMessage ? <p className="mt-3 text-sm text-red-600">{errorMessage}</p> : null}
+        </article>
+
+        <aside className="space-y-4">
+          <article className="panel-card">
+            <h3 className="text-base font-semibold">Suggested prompts</h3>
+            <div className="mt-3 space-y-2">
+              {[
+                "What are our company policies?",
+                "Summarize this document",
+                "Find information about benefits",
+                "Explain our workflow process",
+              ].map((prompt) => (
+                <button
+                  key={prompt}
+                  type="button"
+                  className="btn-secondary w-full justify-start text-left"
+                  onClick={() => setQuestion(prompt)}
+                >
+                  {prompt}
+                </button>
+              ))}
+            </div>
+          </article>
+
+          <article className="panel-card">
+            <h3 className="text-base font-semibold">Conversation history</h3>
+            <input
+              className="input-base mt-3"
+              placeholder="Search conversations..."
+              value={searchTerm}
+              onChange={(event) => setSearchTerm(event.target.value)}
+            />
+            <div className="mt-3 max-h-64 space-y-2 overflow-y-auto">
+              {filteredHistory.length === 0 ? (
+                <p className="text-sm text-slate-500">No matching conversations.</p>
+              ) : (
+                filteredHistory.slice(0, 10).map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-left text-sm hover:bg-slate-100"
+                    onClick={() => setQuestion(item.question)}
+                  >
+                    <p className="font-medium text-slate-900">{item.question}</p>
+                    <p className="mt-1 line-clamp-2 text-xs text-slate-500">{item.answer}</p>
+                  </button>
+                ))
+              )}
+            </div>
+          </article>
+        </aside>
       </section>
-    </main>
+    </AppShell>
   );
 }

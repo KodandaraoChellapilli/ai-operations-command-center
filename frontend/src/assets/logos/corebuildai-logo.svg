@@ -1,0 +1,13 @@
+<svg width="220" height="48" viewBox="0 0 220 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect x="2" y="4" width="40" height="40" rx="12" fill="url(#paint0_linear)"/>
+  <path d="M13 24C13 17.9249 17.9249 13 24 13H30.5V18H24C20.6863 18 18 20.6863 18 24C18 27.3137 20.6863 30 24 30H30.5V35H24C17.9249 35 13 30.0751 13 24Z" fill="white"/>
+  <path d="M30.5 13H36V35H30.5V13Z" fill="white"/>
+  <text x="56" y="23" fill="#0F172A" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="700">CoreBuild AI</text>
+  <text x="56" y="38" fill="#475569" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="500">AI Operations Command Center</text>
+  <defs>
+    <linearGradient id="paint0_linear" x1="2" y1="4" x2="42" y2="44" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2563EB"/>
+      <stop offset="1" stop-color="#0EA5E9"/>
+    </linearGradient>
+  </defs>
+</svg>

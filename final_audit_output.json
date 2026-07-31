@@ -1,0 +1,715 @@
+{
+  "timestamp": "2026-07-31T17:15:45.701Z",
+  "fallbackMarker": "internal retrieval context without an external llm key",
+  "persisted": {
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2MCIsImlhdCI6MTc4NTUxODEzMSwiZXhwIjoxNzg1NTQ2OTMxfQ.S5cBUAzE3o5gMetTCVi_NMGn4-PJ4Ruk-wUco4_8KEA",
+    "orgName": "audit_admin Org 1785518131085 Updated",
+    "orgDescription": "Audit organization description",
+    "orgLogoUrl": "https://example.com/logo.svg",
+    "billingPlan": "enterprise",
+    "billingQuota": 900000,
+    "agentRunsCountBefore": 1,
+    "conversationCountBefore": 1
+  },
+  "evidence": {
+    "register": {
+      "email": "audit_admin_1785518131085@example.com",
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2MCIsImlhdCI6MTc4NTUxODEzMSwiZXhwIjoxNzg1NTQ2OTMxfQ.S5cBUAzE3o5gMetTCVi_NMGn4-PJ4Ruk-wUco4_8KEA",
+      "user": {
+        "id": 60,
+        "name": "audit_admin User",
+        "email": "audit_admin_1785518131085@example.com",
+        "role": "Admin",
+        "organization_id": 22,
+        "organization_name": "audit_admin Org 1785518131085"
+      },
+      "payload": {
+        "name": "audit_admin User",
+        "email": "audit_admin_1785518131085@example.com",
+        "password": "SecurePass123!",
+        "organization_name": "audit_admin Org 1785518131085"
+      }
+    },
+    "authMe": {
+      "status": 200,
+      "ok": true,
+      "body": {
+        "id": 60,
+        "name": "audit_admin User",
+        "email": "audit_admin_1785518131085@example.com",
+        "role": "Admin",
+        "organization_id": 22,
+        "organization_name": "audit_admin Org 1785518131085"
+      },
+      "raw": "{\"id\":60,\"name\":\"audit_admin User\",\"email\":\"audit_admin_1785518131085@example.com\",\"role\":\"Admin\",\"organization_id\":22,\"organization_name\":\"audit_admin Org 1785518131085\"}"
+    },
+    "authMissingToken": {
+      "status": 401,
+      "ok": false,
+      "body": {
+        "detail": "Authentication required."
+      },
+      "raw": "{\"detail\":\"Authentication required.\"}"
+    },
+    "createManager": {
+      "status": 201,
+      "ok": true,
+      "body": {
+        "id": 61,
+        "name": "Audit Manager",
+        "email": "audit_manager_1785518131534@example.com",
+        "role": "Manager",
+        "organization_id": 22,
+        "organization_name": "audit_admin Org 1785518131085"
+      },
+      "raw": "{\"id\":61,\"name\":\"Audit Manager\",\"email\":\"audit_manager_1785518131534@example.com\",\"role\":\"Manager\",\"organization_id\":22,\"organization_name\":\"audit_admin Org 1785518131085\"}"
+    },
+    "managerLogin": {
+      "status": 200,
+      "ok": true,
+      "body": {
+        "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2MSIsImlhdCI6MTc4NTUxODEzMiwiZXhwIjoxNzg1NTQ2OTMyfQ.5y1B1lokQIAz7dCsjW0Z5Es3NO2qPEsmx4x43akBd5E",
+        "token_type": "bearer",
+        "user": {
+          "id": 61,
+          "name": "Audit Manager",
+          "email": "audit_manager_1785518131534@example.com",
+          "role": "Manager",
+          "organization_id": 22,
+          "organization_name": "audit_admin Org 1785518131085"
+        }
+      },
+      "raw": "{\"access_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2MSIsImlhdCI6MTc4NTUxODEzMiwiZXhwIjoxNzg1NTQ2OTMyfQ.5y1B1lokQIAz7dCsjW0Z5Es3NO2qPEsmx4x43akBd5E\",\"token_type\":\"bearer\",\"user\":{\"id\":61,\"name\":\"Audit Manager\",\"email\":\"audit_manager_1785518131534@example.com\",\"role\":\"Manager\",\"organization_id\":22,\"organization_name\":\"audit_admin Org 1785518131085\"}}"
+    },
+    "adminListUsers": {
+      "status": 200,
+      "ok": true,
+      "body": [
+        {
+          "id": 61,
+          "name": "Audit Manager",
+          "email": "audit_manager_1785518131534@example.com",
+          "role": "Manager",
+          "organization_id": 22,
+          "organization_name": "audit_admin Org 1785518131085"
+        },
+        {
+          "id": 60,
+          "name": "audit_admin User",
+          "email": "audit_admin_1785518131085@example.com",
+          "role": "Admin",
+          "organization_id": 22,
+          "organization_name": "audit_admin Org 1785518131085"
+        }
+      ],
+      "raw": "[{\"id\":61,\"name\":\"Audit Manager\",\"email\":\"audit_manager_1785518131534@example.com\",\"role\":\"Manager\",\"organization_id\":22,\"organization_name\":\"audit_admin Org 1785518131085\"},{\"id\":60,\"name\":\"audit_admin User\",\"email\":\"audit_admin_1785518131085@example.com\",\"role\":\"Admin\",\"organization_id\":22,\"organization_name\":\"audit_admin Org 1785518131085\"}]"
+    },
+    "managerForbiddenBillingUpdate": {
+      "status": 403,
+      "ok": false,
+      "body": {
+        "detail": "Insufficient permissions."
+      },
+      "raw": "{\"detail\":\"Insufficient permissions.\"}"
+    },
+    "orgSettingsBefore": {
+      "status": 200,
+      "ok": true,
+      "body": {
+        "id": 22,
+        "name": "audit_admin Org 1785518131085",
+        "description": null,
+        "logo_url": null,
+        "subscription_plan": "starter",
+        "subscription_status": "active",
+        "monthly_token_quota": 200000,
+        "created_at": "2026-07-31T17:15:31.211257Z"
+      },
+      "raw": "{\"id\":22,\"name\":\"audit_admin Org 1785518131085\",\"description\":null,\"logo_url\":null,\"subscription_plan\":\"starter\",\"subscription_status\":\"active\",\"monthly_token_quota\":200000,\"created_at\":\"2026-07-31T17:15:31.211257Z\"}"
+    },
+    "orgSettingsUpdate": {
+      "status": 200,
+      "ok": true,
+      "body": {
+        "id": 22,
+        "name": "audit_admin Org 1785518131085 Updated",
+        "description": "Audit organization description",
+        "logo_url": "https://example.com/logo.svg",
+        "subscription_plan": "starter",
+        "subscription_status": "active",
+        "monthly_token_quota": 200000,
+        "created_at": "2026-07-31T17:15:31.211257Z"
+      },
+      "raw": "{\"id\":22,\"name\":\"audit_admin Org 1785518131085 Updated\",\"description\":\"Audit organization description\",\"logo_url\":\"https://example.com/logo.svg\",\"subscription_plan\":\"starter\",\"subscription_status\":\"active\",\"monthly_token_quota\":200000,\"created_at\":\"2026-07-31T17:15:31.211257Z\"}"
+    },
+    "billingBefore": {
+      "status": 200,
+      "ok": true,
+      "body": {
+        "organization_id": 22,
+        "organization_name": "audit_admin Org 1785518131085 Updated",
+        "subscription_plan": "starter",
+        "subscription_status": "active",
+        "payment_provider_status": "Not Configured",
+        "monthly_token_quota": 200000,
+        "usage_documents_indexed": 0,
+        "usage_ai_conversations_month": 0,
+        "usage_workflow_runs_month": 0,
+        "usage_active_users_30d": 2
+      },
+      "raw": "{\"organization_id\":22,\"organization_name\":\"audit_admin Org 1785518131085 Updated\",\"subscription_plan\":\"starter\",\"subscription_status\":\"active\",\"payment_provider_status\":\"Not Configured\",\"monthly_token_quota\":200000,\"usage_documents_indexed\":0,\"usage_ai_conversations_month\":0,\"usage_workflow_runs_month\":0,\"usage_active_users_30d\":2}"
+    },
+    "billingUpdate": {
+      "status": 200,
+      "ok": true,
+      "body": {
+        "organization_id": 22,
+        "organization_name": "audit_admin Org 1785518131085 Updated",
+        "subscription_plan": "enterprise",
+        "subscription_status": "active",
+        "payment_provider_status": "Not Configured",
+        "monthly_token_quota": 900000,
+        "usage_documents_indexed": 0,
+        "usage_ai_conversations_month": 0,
+        "usage_workflow_runs_month": 0,
+        "usage_active_users_30d": 2
+      },
+      "raw": "{\"organization_id\":22,\"organization_name\":\"audit_admin Org 1785518131085 Updated\",\"subscription_plan\":\"enterprise\",\"subscription_status\":\"active\",\"payment_provider_status\":\"Not Configured\",\"monthly_token_quota\":900000,\"usage_documents_indexed\":0,\"usage_ai_conversations_month\":0,\"usage_workflow_runs_month\":0,\"usage_active_users_30d\":2}"
+    },
+    "docUpload": {
+      "status": 201,
+      "ok": true,
+      "body": {
+        "id": 13,
+        "filename": "audit-doc.txt",
+        "company_id": 22,
+        "status": "indexed",
+        "content_type": "text/plain",
+        "file_size": 63,
+        "created_at": "2026-07-31T17:15:32.371934Z"
+      },
+      "raw": "{\"id\":13,\"filename\":\"audit-doc.txt\",\"company_id\":22,\"status\":\"indexed\",\"content_type\":\"text/plain\",\"file_size\":63,\"created_at\":\"2026-07-31T17:15:32.371934Z\"}"
+    },
+    "docList": {
+      "status": 200,
+      "ok": true,
+      "body": [
+        {
+          "id": 13,
+          "filename": "audit-doc.txt",
+          "company_id": 22,
+          "status": "indexed",
+          "content_type": "text/plain",
+          "file_size": 63,
+          "created_at": "2026-07-31T17:15:32.371934Z"
+        }
+      ],
+      "raw": "[{\"id\":13,\"filename\":\"audit-doc.txt\",\"company_id\":22,\"status\":\"indexed\",\"content_type\":\"text/plain\",\"file_size\":63,\"created_at\":\"2026-07-31T17:15:32.371934Z\"}]"
+    },
+    "docMetadata": {
+      "status": 200,
+      "ok": true,
+      "body": {
+        "id": 13,
+        "filename": "audit-doc.txt",
+        "company_id": 22,
+        "status": "indexed",
+        "content_type": "text/plain",
+        "file_size": 63,
+        "created_at": "2026-07-31T17:15:32.371934Z"
+      },
+      "raw": "{\"id\":13,\"filename\":\"audit-doc.txt\",\"company_id\":22,\"status\":\"indexed\",\"content_type\":\"text/plain\",\"file_size\":63,\"created_at\":\"2026-07-31T17:15:32.371934Z\"}"
+    },
+    "retrieval": {
+      "status": 200,
+      "ok": true,
+      "body": {
+        "query": "refund policy",
+        "results": [
+          {
+            "document_id": 13,
+            "document_filename": "audit-doc.txt",
+            "chunk_index": 0,
+            "chunk_text": "Refund policy is 30 days. Benefits page has enrollment details.",
+            "score": 0.223606793587097
+          }
+        ]
+      },
+      "raw": "{\"query\":\"refund policy\",\"results\":[{\"document_id\":13,\"document_filename\":\"audit-doc.txt\",\"chunk_index\":0,\"chunk_text\":\"Refund policy is 30 days. Benefits page has enrollment details.\",\"score\":0.223606793587097}]}"
+    },
+    "assistantWithKey": {
+      "status": 200,
+      "raw": "event: token\ndata: Based\n\nevent: token\ndata:  on\n\nevent: token\ndata:  company\n\nevent: token\ndata:  documents\n\nevent: token\ndata: ,\n\nevent: token\ndata:  our\n\nevent: token\ndata:  refund\n\nevent: token\ndata:  policy\n\nevent: token\ndata:  is\n\nevent: token\ndata:  \n\nevent: token\ndata: 30\n\nevent: token\ndata:  days\n\nevent: token\ndata: .\n\nevent: done\ndata: {\"conversation_id\": 27, \"created_at\": \"2026-07-31T17:15:32.568550+00:00\"}\n\n",
+      "text": "Based on company documents, our refund policy is 30 days.{\"conversation_id\": 27, \"created_at\": \"2026-07-31T17:15:32.568550+00:00\"}"
+    },
+    "assistantHistory": {
+      "status": 200,
+      "ok": true,
+      "body": [
+        {
+          "id": 27,
+          "question": "What is our refund policy?",
+          "answer": "Based on company documents, our refund policy is 30 days.",
+          "created_at": "2026-07-31T17:15:32.568550Z"
+        }
+      ],
+      "raw": "[{\"id\":27,\"question\":\"What is our refund policy?\",\"answer\":\"Based on company documents, our refund policy is 30 days.\",\"created_at\":\"2026-07-31T17:15:32.568550Z\"}]"
+    },
+    "agentCatalog": {
+      "status": 200,
+      "ok": true,
+      "body": [
+        {
+          "name": "knowledge_agent",
+          "display_name": "Knowledge Agent",
+          "description": "Answers questions grounded in indexed company documents.",
+          "status": "active"
+        },
+        {
+          "name": "support_agent",
+          "display_name": "Customer Support Agent",
+          "description": "Classifies issues and drafts support-oriented responses.",
+          "status": "active"
+        },
+        {
+          "name": "workflow_agent",
+          "display_name": "Workflow Agent",
+          "description": "Coordinates workflow and approval recommendations.",
+          "status": "active"
+        },
+        {
+          "name": "analytics_agent",
+          "display_name": "Analytics Agent",
+          "description": "Summarizes KPI and trend-oriented insights.",
+          "status": "active"
+        }
+      ],
+      "raw": "[{\"name\":\"knowledge_agent\",\"display_name\":\"Knowledge Agent\",\"description\":\"Answers questions grounded in indexed company documents.\",\"status\":\"active\"},{\"name\":\"support_agent\",\"display_name\":\"Customer Support Agent\",\"description\":\"Classifies issues and drafts support-oriented responses.\",\"status\":\"active\"},{\"name\":\"workflow_agent\",\"display_name\":\"Workflow Agent\",\"description\":\"Coordinates workflow and approval recommendations.\",\"status\":\"active\"},{\"name\":\"analytics_agent\",\"display_name\":\"Analytics Agent\",\"description\":\"Summarizes KPI and trend-oriented insights.\",\"status\":\"active\"}]"
+    },
+    "agentExecute": {
+      "status": 200,
+      "ok": true,
+      "body": {
+        "selected_agent": "support_agent",
+        "response": "Customer Support Agent assessment complete.\n- Priority: medium\n- Recommended actions:\n  - Acknowledge the customer issue and confirm understanding.\n  - Use relevant policy context to provide a compliant response.\n  - Escalate to operations owner if issue impact is high.",
+        "knowledge_summary": null,
+        "support_summary": null,
+        "workflow_summary": null,
+        "analytics_summary": null
+      },
+      "raw": "{\"selected_agent\":\"support_agent\",\"response\":\"Customer Support Agent assessment complete.\\n- Priority: medium\\n- Recommended actions:\\n  - Acknowledge the customer issue and confirm understanding.\\n  - Use relevant policy context to provide a compliant response.\\n  - Escalate to operations owner if issue impact is high.\",\"knowledge_summary\":null,\"support_summary\":null,\"workflow_summary\":null,\"analytics_summary\":null}"
+    },
+    "agentRuns": {
+      "status": 200,
+      "ok": true,
+      "body": [
+        {
+          "id": 3,
+          "organization_id": 22,
+          "requested_by_user_id": 60,
+          "message": "Create support response for failed payment ticket",
+          "selected_agent": "support_agent",
+          "response": "Customer Support Agent assessment complete.\n- Priority: medium\n- Recommended actions:\n  - Acknowledge the customer issue and confirm understanding.\n  - Use relevant policy context to provide a compliant response.\n  - Escalate to operations owner if issue impact is high.",
+          "status": "completed",
+          "created_at": "2026-07-31T17:15:34.659186Z"
+        }
+      ],
+      "raw": "[{\"id\":3,\"organization_id\":22,\"requested_by_user_id\":60,\"message\":\"Create support response for failed payment ticket\",\"selected_agent\":\"support_agent\",\"response\":\"Customer Support Agent assessment complete.\\n- Priority: medium\\n- Recommended actions:\\n  - Acknowledge the customer issue and confirm understanding.\\n  - Use relevant policy context to provide a compliant response.\\n  - Escalate to operations owner if issue impact is high.\",\"status\":\"completed\",\"created_at\":\"2026-07-31T17:15:34.659186Z\"}]"
+    },
+    "workflowDefinitionsInitial": {
+      "status": 200,
+      "ok": true,
+      "body": [
+        {
+          "id": 30,
+          "organization_id": 22,
+          "name": "ticket_triage",
+          "trigger": "ticket_created",
+          "action": "classify_priority_assign_owner",
+          "status": "active",
+          "is_system": true,
+          "created_at": "2026-07-31T17:15:34.734741Z"
+        },
+        {
+          "id": 31,
+          "organization_id": 22,
+          "name": "approval_gate",
+          "trigger": "manual_request",
+          "action": "create_approval_and_pause",
+          "status": "active",
+          "is_system": true,
+          "created_at": "2026-07-31T17:15:34.734741Z"
+        },
+        {
+          "id": 32,
+          "organization_id": 22,
+          "name": "ticket_resolution",
+          "trigger": "manual_request",
+          "action": "resolve_and_notify",
+          "status": "active",
+          "is_system": true,
+          "created_at": "2026-07-31T17:15:34.734741Z"
+        }
+      ],
+      "raw": "[{\"id\":30,\"organization_id\":22,\"name\":\"ticket_triage\",\"trigger\":\"ticket_created\",\"action\":\"classify_priority_assign_owner\",\"status\":\"active\",\"is_system\":true,\"created_at\":\"2026-07-31T17:15:34.734741Z\"},{\"id\":31,\"organization_id\":22,\"name\":\"approval_gate\",\"trigger\":\"manual_request\",\"action\":\"create_approval_and_pause\",\"status\":\"active\",\"is_system\":true,\"created_at\":\"2026-07-31T17:15:34.734741Z\"},{\"id\":32,\"organization_id\":22,\"name\":\"ticket_resolution\",\"trigger\":\"manual_request\",\"action\":\"resolve_and_notify\",\"status\":\"active\",\"is_system\":true,\"created_at\":\"2026-07-31T17:15:34.734741Z\"}]"
+    },
+    "workflowCreate": {
+      "status": 201,
+      "ok": true,
+      "body": {
+        "id": 33,
+        "organization_id": 22,
+        "name": "custom_audit_1785518134750",
+        "trigger": "manual",
+        "action": "Perform audit processing",
+        "status": "active",
+        "is_system": false,
+        "created_at": "2026-07-31T17:15:34.755461Z"
+      },
+      "raw": "{\"id\":33,\"organization_id\":22,\"name\":\"custom_audit_1785518134750\",\"trigger\":\"manual\",\"action\":\"Perform audit processing\",\"status\":\"active\",\"is_system\":false,\"created_at\":\"2026-07-31T17:15:34.755461Z\"}"
+    },
+    "workflowCreateForDelete": {
+      "status": 201,
+      "ok": true,
+      "body": {
+        "id": 34,
+        "organization_id": 22,
+        "name": "custom_delete_only_1785518134811",
+        "trigger": "manual",
+        "action": "Delete me",
+        "status": "active",
+        "is_system": false,
+        "created_at": "2026-07-31T17:15:34.817076Z"
+      },
+      "raw": "{\"id\":34,\"organization_id\":22,\"name\":\"custom_delete_only_1785518134811\",\"trigger\":\"manual\",\"action\":\"Delete me\",\"status\":\"active\",\"is_system\":false,\"created_at\":\"2026-07-31T17:15:34.817076Z\"}"
+    },
+    "workflowUpdate": {
+      "status": 200,
+      "ok": true,
+      "body": {
+        "id": 33,
+        "organization_id": 22,
+        "name": "custom_audit_1785518134750",
+        "trigger": "manual",
+        "action": "Perform audit processing",
+        "status": "paused",
+        "is_system": false,
+        "created_at": "2026-07-31T17:15:34.755461Z"
+      },
+      "raw": "{\"id\":33,\"organization_id\":22,\"name\":\"custom_audit_1785518134750\",\"trigger\":\"manual\",\"action\":\"Perform audit processing\",\"status\":\"paused\",\"is_system\":false,\"created_at\":\"2026-07-31T17:15:34.755461Z\"}"
+    },
+    "ticketCreate": {
+      "status": 201,
+      "ok": true,
+      "body": {
+        "id": 6,
+        "organization_id": 22,
+        "created_by_user_id": 60,
+        "assignee_user_id": null,
+        "title": "Audit workflow ticket",
+        "description": "Validate execution path",
+        "priority": "medium",
+        "status": "open",
+        "created_at": "2026-07-31T17:15:34.900413Z",
+        "updated_at": "2026-07-31T17:15:34.900413Z"
+      },
+      "raw": "{\"id\":6,\"organization_id\":22,\"created_by_user_id\":60,\"assignee_user_id\":null,\"title\":\"Audit workflow ticket\",\"description\":\"Validate execution path\",\"priority\":\"medium\",\"status\":\"open\",\"created_at\":\"2026-07-31T17:15:34.900413Z\",\"updated_at\":\"2026-07-31T17:15:34.900413Z\"}"
+    },
+    "ticketStatusUpdate": {
+      "status": 200,
+      "ok": true,
+      "body": {
+        "id": 6,
+        "organization_id": 22,
+        "created_by_user_id": 60,
+        "assignee_user_id": null,
+        "title": "Audit workflow ticket",
+        "description": "Validate execution path",
+        "priority": "medium",
+        "status": "in_progress",
+        "created_at": "2026-07-31T17:15:34.900413Z",
+        "updated_at": "2026-07-31T17:15:34.920326Z"
+      },
+      "raw": "{\"id\":6,\"organization_id\":22,\"created_by_user_id\":60,\"assignee_user_id\":null,\"title\":\"Audit workflow ticket\",\"description\":\"Validate execution path\",\"priority\":\"medium\",\"status\":\"in_progress\",\"created_at\":\"2026-07-31T17:15:34.900413Z\",\"updated_at\":\"2026-07-31T17:15:34.920326Z\"}"
+    },
+    "workflowRun": {
+      "status": 201,
+      "ok": true,
+      "body": {
+        "id": 6,
+        "workflow_id": 33,
+        "ticket_id": 6,
+        "status": "completed",
+        "current_step": "custom_action_executed",
+        "created_at": "2026-07-31T17:15:34.986181Z",
+        "updated_at": "2026-07-31T17:15:34.986181Z"
+      },
+      "raw": "{\"id\":6,\"workflow_id\":33,\"ticket_id\":6,\"status\":\"completed\",\"current_step\":\"custom_action_executed\",\"created_at\":\"2026-07-31T17:15:34.986181Z\",\"updated_at\":\"2026-07-31T17:15:34.986181Z\"}"
+    },
+    "workflowRuns": {
+      "status": 200,
+      "ok": true,
+      "body": [
+        {
+          "id": 6,
+          "workflow_id": 33,
+          "ticket_id": 6,
+          "status": "completed",
+          "current_step": "custom_action_executed",
+          "created_at": "2026-07-31T17:15:34.986181Z",
+          "updated_at": "2026-07-31T17:15:34.986181Z"
+        }
+      ],
+      "raw": "[{\"id\":6,\"workflow_id\":33,\"ticket_id\":6,\"status\":\"completed\",\"current_step\":\"custom_action_executed\",\"created_at\":\"2026-07-31T17:15:34.986181Z\",\"updated_at\":\"2026-07-31T17:15:34.986181Z\"}]"
+    },
+    "notificationsList": {
+      "status": 200,
+      "ok": true,
+      "body": [
+        {
+          "id": 9,
+          "organization_id": 22,
+          "user_id": null,
+          "channel": "in_app",
+          "message": "Ticket #6 status changed to in_progress",
+          "status": "queued",
+          "created_at": "2026-07-31T17:15:34.920326Z"
+        },
+        {
+          "id": 8,
+          "organization_id": 22,
+          "user_id": null,
+          "channel": "in_app",
+          "message": "New ticket created: Audit workflow ticket",
+          "status": "queued",
+          "created_at": "2026-07-31T17:15:34.900413Z"
+        }
+      ],
+      "raw": "[{\"id\":9,\"organization_id\":22,\"user_id\":null,\"channel\":\"in_app\",\"message\":\"Ticket #6 status changed to in_progress\",\"status\":\"queued\",\"created_at\":\"2026-07-31T17:15:34.920326Z\"},{\"id\":8,\"organization_id\":22,\"user_id\":null,\"channel\":\"in_app\",\"message\":\"New ticket created: Audit workflow ticket\",\"status\":\"queued\",\"created_at\":\"2026-07-31T17:15:34.900413Z\"}]"
+    },
+    "notificationRead": {
+      "status": 200,
+      "ok": true,
+      "body": {
+        "id": 9,
+        "organization_id": 22,
+        "user_id": null,
+        "channel": "in_app",
+        "message": "Ticket #6 status changed to in_progress",
+        "status": "read",
+        "created_at": "2026-07-31T17:15:34.920326Z"
+      },
+      "raw": "{\"id\":9,\"organization_id\":22,\"user_id\":null,\"channel\":\"in_app\",\"message\":\"Ticket #6 status changed to in_progress\",\"status\":\"read\",\"created_at\":\"2026-07-31T17:15:34.920326Z\"}"
+    },
+    "notificationDelete": {
+      "status": 200,
+      "ok": true,
+      "body": {
+        "message": "Notification deleted successfully."
+      },
+      "raw": "{\"message\":\"Notification deleted successfully.\"}"
+    },
+    "analytics": {
+      "status": 200,
+      "ok": true,
+      "body": {
+        "documents_indexed": 1,
+        "ai_conversations": 1,
+        "workflow_executions": 1,
+        "active_users_30d": 2,
+        "documents_series": [
+          {
+            "date": "2026-07-25",
+            "value": 0
+          },
+          {
+            "date": "2026-07-26",
+            "value": 0
+          },
+          {
+            "date": "2026-07-27",
+            "value": 0
+          },
+          {
+            "date": "2026-07-28",
+            "value": 0
+          },
+          {
+            "date": "2026-07-29",
+            "value": 0
+          },
+          {
+            "date": "2026-07-30",
+            "value": 0
+          },
+          {
+            "date": "2026-07-31",
+            "value": 1
+          }
+        ],
+        "conversations_series": [
+          {
+            "date": "2026-07-25",
+            "value": 0
+          },
+          {
+            "date": "2026-07-26",
+            "value": 0
+          },
+          {
+            "date": "2026-07-27",
+            "value": 0
+          },
+          {
+            "date": "2026-07-28",
+            "value": 0
+          },
+          {
+            "date": "2026-07-29",
+            "value": 0
+          },
+          {
+            "date": "2026-07-30",
+            "value": 0
+          },
+          {
+            "date": "2026-07-31",
+            "value": 1
+          }
+        ],
+        "workflows_series": [
+          {
+            "date": "2026-07-25",
+            "value": 0
+          },
+          {
+            "date": "2026-07-26",
+            "value": 0
+          },
+          {
+            "date": "2026-07-27",
+            "value": 0
+          },
+          {
+            "date": "2026-07-28",
+            "value": 0
+          },
+          {
+            "date": "2026-07-29",
+            "value": 0
+          },
+          {
+            "date": "2026-07-30",
+            "value": 0
+          },
+          {
+            "date": "2026-07-31",
+            "value": 1
+          }
+        ]
+      },
+      "raw": "{\"documents_indexed\":1,\"ai_conversations\":1,\"workflow_executions\":1,\"active_users_30d\":2,\"documents_series\":[{\"date\":\"2026-07-25\",\"value\":0},{\"date\":\"2026-07-26\",\"value\":0},{\"date\":\"2026-07-27\",\"value\":0},{\"date\":\"2026-07-28\",\"value\":0},{\"date\":\"2026-07-29\",\"value\":0},{\"date\":\"2026-07-30\",\"value\":0},{\"date\":\"2026-07-31\",\"value\":1}],\"conversations_series\":[{\"date\":\"2026-07-25\",\"value\":0},{\"date\":\"2026-07-26\",\"value\":0},{\"date\":\"2026-07-27\",\"value\":0},{\"date\":\"2026-07-28\",\"value\":0},{\"date\":\"2026-07-29\",\"value\":0},{\"date\":\"2026-07-30\",\"value\":0},{\"date\":\"2026-07-31\",\"value\":1}],\"workflows_series\":[{\"date\":\"2026-07-25\",\"value\":0},{\"date\":\"2026-07-26\",\"value\":0},{\"date\":\"2026-07-27\",\"value\":0},{\"date\":\"2026-07-28\",\"value\":0},{\"date\":\"2026-07-29\",\"value\":0},{\"date\":\"2026-07-30\",\"value\":0},{\"date\":\"2026-07-31\",\"value\":1}]}"
+    },
+    "workflowDelete": {
+      "status": 200,
+      "ok": true,
+      "body": {
+        "message": "Workflow deleted successfully."
+      },
+      "raw": "{\"message\":\"Workflow deleted successfully.\"}"
+    },
+    "workflowDeleteUsed": {
+      "status": 400,
+      "ok": false,
+      "body": {
+        "detail": "Workflow cannot be deleted because it has execution history."
+      },
+      "raw": "{\"detail\":\"Workflow cannot be deleted because it has execution history.\"}"
+    },
+    "persistOrgAfterRestart": {
+      "status": 200,
+      "ok": true,
+      "body": {
+        "id": 22,
+        "name": "audit_admin Org 1785518131085 Updated",
+        "description": "Audit organization description",
+        "logo_url": "https://example.com/logo.svg",
+        "subscription_plan": "enterprise",
+        "subscription_status": "active",
+        "monthly_token_quota": 900000,
+        "created_at": "2026-07-31T17:15:31.211257Z"
+      },
+      "raw": "{\"id\":22,\"name\":\"audit_admin Org 1785518131085 Updated\",\"description\":\"Audit organization description\",\"logo_url\":\"https://example.com/logo.svg\",\"subscription_plan\":\"enterprise\",\"subscription_status\":\"active\",\"monthly_token_quota\":900000,\"created_at\":\"2026-07-31T17:15:31.211257Z\"}"
+    },
+    "persistBillingAfterRestart": {
+      "status": 200,
+      "ok": true,
+      "body": {
+        "organization_id": 22,
+        "organization_name": "audit_admin Org 1785518131085 Updated",
+        "subscription_plan": "enterprise",
+        "subscription_status": "active",
+        "payment_provider_status": "Not Configured",
+        "monthly_token_quota": 900000,
+        "usage_documents_indexed": 1,
+        "usage_ai_conversations_month": 1,
+        "usage_workflow_runs_month": 1,
+        "usage_active_users_30d": 2
+      },
+      "raw": "{\"organization_id\":22,\"organization_name\":\"audit_admin Org 1785518131085 Updated\",\"subscription_plan\":\"enterprise\",\"subscription_status\":\"active\",\"payment_provider_status\":\"Not Configured\",\"monthly_token_quota\":900000,\"usage_documents_indexed\":1,\"usage_ai_conversations_month\":1,\"usage_workflow_runs_month\":1,\"usage_active_users_30d\":2}"
+    },
+    "persistAgentRunsAfterRestart": {
+      "status": 200,
+      "ok": true,
+      "body": [
+        {
+          "id": 3,
+          "organization_id": 22,
+          "requested_by_user_id": 60,
+          "message": "Create support response for failed payment ticket",
+          "selected_agent": "support_agent",
+          "response": "Customer Support Agent assessment complete.\n- Priority: medium\n- Recommended actions:\n  - Acknowledge the customer issue and confirm understanding.\n  - Use relevant policy context to provide a compliant response.\n  - Escalate to operations owner if issue impact is high.",
+          "status": "completed",
+          "created_at": "2026-07-31T17:15:34.659186Z"
+        }
+      ],
+      "raw": "[{\"id\":3,\"organization_id\":22,\"requested_by_user_id\":60,\"message\":\"Create support response for failed payment ticket\",\"selected_agent\":\"support_agent\",\"response\":\"Customer Support Agent assessment complete.\\n- Priority: medium\\n- Recommended actions:\\n  - Acknowledge the customer issue and confirm understanding.\\n  - Use relevant policy context to provide a compliant response.\\n  - Escalate to operations owner if issue impact is high.\",\"status\":\"completed\",\"created_at\":\"2026-07-31T17:15:34.659186Z\"}]"
+    },
+    "persistConversationsAfterRestart": {
+      "status": 200,
+      "ok": true,
+      "body": [
+        {
+          "id": 27,
+          "question": "What is our refund policy?",
+          "answer": "Based on company documents, our refund policy is 30 days.",
+          "created_at": "2026-07-31T17:15:32.568550Z"
+        }
+      ],
+      "raw": "[{\"id\":27,\"question\":\"What is our refund policy?\",\"answer\":\"Based on company documents, our refund policy is 30 days.\",\"created_at\":\"2026-07-31T17:15:32.568550Z\"}]"
+    },
+    "persistUsersAfterRestart": {
+      "status": 200,
+      "ok": true,
+      "body": [
+        {
+          "id": 61,
+          "name": "Audit Manager",
+          "email": "audit_manager_1785518131534@example.com",
+          "role": "Manager",
+          "organization_id": 22,
+          "organization_name": "audit_admin Org 1785518131085 Updated"
+        },
+        {
+          "id": 60,
+          "name": "audit_admin User",
+          "email": "audit_admin_1785518131085@example.com",
+          "role": "Admin",
+          "organization_id": 22,
+          "organization_name": "audit_admin Org 1785518131085 Updated"
+        }
+      ],
+      "raw": "[{\"id\":61,\"name\":\"Audit Manager\",\"email\":\"audit_manager_1785518131534@example.com\",\"role\":\"Manager\",\"organization_id\":22,\"organization_name\":\"audit_admin Org 1785518131085 Updated\"},{\"id\":60,\"name\":\"audit_admin User\",\"email\":\"audit_admin_1785518131085@example.com\",\"role\":\"Admin\",\"organization_id\":22,\"organization_name\":\"audit_admin Org 1785518131085 Updated\"}]"
+    }
+  }
+}

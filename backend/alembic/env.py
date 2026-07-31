@@ -5,7 +5,19 @@ from sqlalchemy import engine_from_config, pool
 
 from app.core.config import settings
 from app.database.base import Base
-from app.models import approval, audit_log, conversation, document, notification, organization, ticket, user, workflow, workflow_run  # noqa: F401
+from app.models import (
+    agent_run,
+    approval,
+    audit_log,
+    conversation,
+    document,
+    notification,
+    organization,
+    ticket,
+    user,
+    workflow,
+    workflow_run,
+)  # noqa: F401
 
 config = context.config
 config.set_main_option("sqlalchemy.url", settings.database_url)

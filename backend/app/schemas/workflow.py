@@ -103,3 +103,16 @@ class WorkflowDefinitionResponse(BaseModel):
     status: str
     is_system: bool
     created_at: datetime
+
+
+class CreateWorkflowDefinitionRequest(BaseModel):
+    name: str = Field(min_length=2, max_length=255)
+    trigger: str = Field(min_length=2, max_length=128)
+    action: str = Field(min_length=2, max_length=4000)
+    status: str = Field(default="active", min_length=2, max_length=64)
+
+
+class UpdateWorkflowDefinitionRequest(BaseModel):
+    trigger: str | None = Field(default=None, min_length=2, max_length=128)
+    action: str | None = Field(default=None, min_length=2, max_length=4000)
+    status: str | None = Field(default=None, min_length=2, max_length=64)

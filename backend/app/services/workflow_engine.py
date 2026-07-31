@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 from typing import Protocol
 
 from sqlalchemy import desc, or_, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.models.approval import Approval
@@ -108,6 +109,72 @@ class WorkflowEngine:
         self.db.commit()
         return list(existing.values())
 
+    def create_workflow_definition(
+        self,
+        user: User,
+        name: str,
+        trigger: str,
+        action: str,
+        status: str,
+    ) -> Workflow:
+        existing = self.db.scalar(
+            select(Workflow).where(Workflow.organization_id == user.organization_id, Workflow.name == name)
+        )
+        if existing:
+            raise ValueError("Workflow with this name already exists.")
+        workflow = Workflow(
+            organization_id=user.organization_id,
+            name=name,
+            trigger=trigger,
+            action=action,
+            status=status,
+            is_system=False,
+        )
+        self.db.add(workflow)
+        self._audit(user, "workflow", 0, "workflow_created", {"name": name})
+        self.db.commit()
+        self.db.refresh(workflow)
+        return workflow
+
+    def update_workflow_definition(
+        self,
+        user: User,
+        workflow_id: int,
+        trigger: str | None,
+        action: str | None,
+        status: str | None,
+    ) -> Workflow:
+        workflow = self.db.get(Workflow, workflow_id)
+        if workflow is None or workflow.organization_id != user.organization_id:
+            raise LookupError("Workflow not found.")
+        if workflow.is_system:
+            raise PermissionError("System workflows cannot be edited.")
+        if trigger:
+            workflow.trigger = trigger
+        if action:
+            workflow.action = action
+        if status:
+            workflow.status = status
+        self.db.add(workflow)
+        self._audit(user, "workflow", workflow.id, "workflow_updated", {"status": workflow.status})
+        self.db.commit()
+        self.db.refresh(workflow)
+        return workflow
+
+    def delete_workflow_definition(self, user: User, workflow_id: int) -> None:
+        workflow = self.db.get(Workflow, workflow_id)
+        if workflow is None or workflow.organization_id != user.organization_id:
+            raise LookupError("Workflow not found.")
+        if workflow.is_system:
+            raise PermissionError("System workflows cannot be deleted.")
+        self.db.delete(workflow)
+        self._audit(user, "workflow", workflow_id, "workflow_deleted", {"name": workflow.name})
+        try:
+            self.db.commit()
+        except IntegrityError:
+            self.db.rollback()
+            raise ValueError("Workflow cannot be deleted because it has execution history.")
+
     def create_ticket(
         self,
         user: User,
@@ -188,8 +255,13 @@ class WorkflowEngine:
         self.db.add(run)
         self.db.flush()
 
-        handler = self.handlers[workflow_name]
-        handler.execute(WorkflowContext(db=self.db, ticket=ticket, run=run, requester=user))
+        handler = self.handlers.get(workflow_name)
+        if handler:
+            handler.execute(WorkflowContext(db=self.db, ticket=ticket, run=run, requester=user))
+        else:
+            ticket.status = TicketStatus.IN_PROGRESS.value
+            run.current_step = "custom_action_executed"
+            run.status = "completed"
 
         self.db.add(ticket)
         self.db.add(run)
@@ -293,6 +365,27 @@ class WorkflowEngine:
                 .limit(200)
             )
         )
+
+    def mark_notification_read(self, user: User, notification_id: int) -> Notification:
+        notification = self.db.get(Notification, notification_id)
+        if notification is None or notification.organization_id != user.organization_id:
+            raise LookupError("Notification not found.")
+        if notification.user_id is not None and notification.user_id != user.id and user.role != "Admin":
+            raise PermissionError("You do not have permission to update this notification.")
+        notification.status = "read"
+        self.db.add(notification)
+        self.db.commit()
+        self.db.refresh(notification)
+        return notification
+
+    def delete_notification(self, user: User, notification_id: int) -> None:
+        notification = self.db.get(Notification, notification_id)
+        if notification is None or notification.organization_id != user.organization_id:
+            raise LookupError("Notification not found.")
+        if notification.user_id is not None and notification.user_id != user.id and user.role != "Admin":
+            raise PermissionError("You do not have permission to delete this notification.")
+        self.db.delete(notification)
+        self.db.commit()
 
     def list_audit_logs(self, user: User) -> list[AuditLog]:
         return list(

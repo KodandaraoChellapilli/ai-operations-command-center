@@ -1,168 +1,141 @@
-# CoreBuild AI - AI Operations Command Center
+# CoreBuild AI: AI Operations Command Center
 
-CoreBuild AI is a production-style SaaS platform that helps businesses centralize internal knowledge, run AI-assisted operations, and automate repeatable workflows in one secure workspace.
+A multi-tenant SaaS prototype that lets operations teams upload company documents, ask grounded questions about them, route requests to specialised agents, and run auditable workflows, all in one workspace.
 
-## Project Overview
+![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![LangGraph](https://img.shields.io/badge/LangGraph-1C3C3C)
+![React](https://img.shields.io/badge/React-TypeScript-61DAFB?logo=react&logoColor=black)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-pgvector-4169E1?logo=postgresql&logoColor=white)
 
-Operations teams often lose time searching scattered docs, handling repeated policy questions, and managing workflow approvals manually.  
-CoreBuild AI solves this by combining:
+## Problem
 
-- Document ingestion and indexing (`PDF`, `DOCX`, `TXT`)
-- Retrieval-Augmented Generation (RAG) for grounded answers
-- Multi-agent orchestration for specialized tasks
-- Workflow execution with audit-friendly history
-- Multi-tenant authentication and role-based access
+Operations teams lose time searching scattered documents, answering the same policy questions repeatedly, and tracking manual approvals with little visibility. Answers drift between people, and there is no history of what was decided or why.
 
-## Business Problem Solved
+## Solution
 
-Most companies have:
+- **Document intelligence.** Upload PDF, DOCX or TXT files. They are parsed, chunked and indexed per organisation.
+- **Grounded assistant.** Questions are answered from retrieved document chunks, streamed to the UI over Server-Sent Events. With no LLM key configured, the assistant falls back to a retrieval-only answer built from the retrieved context.
+- **Agent orchestration.** A LangGraph graph routes each request to a knowledge, support, workflow or analytics agent, and stores run history.
+- **Workflows.** Define workflows, execute them, and review run history linked to tickets and notifications.
+- **Multi-tenant access control.** JWT authentication with organisation scoping and Admin / Manager / Employee roles.
 
-- knowledge spread across shared drives and chat threads
-- inconsistent answers to policy/process questions
-- manual approvals and ticket handling with low visibility
+## Architecture
 
-CoreBuild AI turns that into:
-
-- a searchable internal knowledge system
-- a reliable assistant that answers from company context
-- workflow automation with notifications and run history
-- measurable analytics for adoption and operations output
-
-## Architecture (Diagram Description)
-
-High-level request flow:
-
-1. User interacts with React frontend.
-2. Frontend calls FastAPI backend with JWT auth.
-3. Backend persists operational data in PostgreSQL.
-4. Document chunks/embeddings are indexed for retrieval (Qdrant + pgvector support).
-5. Assistant and agents retrieve context, call LLM provider, and stream responses.
-6. Workflow engine executes ticket-linked automations and logs outcomes.
-
-Runtime services:
-
-- `frontend` (Vite + React + TypeScript)
-- `backend` (FastAPI + services + routes)
-- `postgres` (transactional system of record)
-- `vector-db` (Qdrant for vector retrieval)
-
-## Core Features
-
-- Authentication and organization-aware access (`Admin`, `Manager`, `Employee`)
-- Document upload, status tracking, download, deletion
-- RAG retrieval endpoints and assistant chat streaming (SSE)
-- Specialized AI agents with execution history
-- Workflow definitions, execution runs, ticket integration
-- Notifications, analytics, billing summary, organization settings, user management
-- Dockerized local/prod deployment and health checks
-
-## Technology Stack
-
-- Frontend: `React`, `TypeScript`, `Vite`, `Tailwind CSS`, `React Router`
-- Backend: `FastAPI`, `SQLAlchemy`, `Pydantic`, `Alembic`, `PyJWT`, `bcrypt`
-- Data: `PostgreSQL`, `pgvector`, `Qdrant`
-- AI: `OpenAI-compatible API`, `LangGraph`
-- DevOps: `Docker Compose`, `GitHub Actions`
-
-## Repository Structure
-
-```text
-frontend/                 # React SaaS UI
-backend/                  # FastAPI app, services, models, schemas
-backend/alembic/          # DB migration system
-database/init/            # SQL bootstrap assets
-docs/                     # architecture, security, deployment docs
-scripts/                  # audit/verification scripts
-docker-compose.yml        # local multi-service runtime
-docker-compose.prod.yml   # production-oriented compose runtime
+```mermaid
+flowchart LR
+  U[User] --> FE[React + TypeScript frontend]
+  FE -->|JWT, REST, SSE| API[FastAPI backend]
+  API --> DB[(PostgreSQL)]
+  API --> RAG[RAG service]
+  RAG -->|pgvector similarity search| DB
+  API --> ORCH[LangGraph orchestrator]
+  ORCH --> KA[Knowledge agent]
+  ORCH --> SA[Support agent]
+  ORCH --> WA[Workflow agent]
+  ORCH --> AA[Analytics agent]
+  KA --> RAG
+  API --> LLM[OpenAI-compatible LLM API]
+  API --> WF[Workflow engine]
 ```
 
-## Setup Instructions
+Implementation notes (verified against the code):
 
-### Option A: Docker (recommended)
+- **Retrieval.** `backend/app/services/rag_service.py` stores chunk embeddings in PostgreSQL with pgvector and searches by cosine distance. On databases without pgvector (such as the SQLite used in tests) it falls back to storing vectors as JSON and scoring in Python.
+- **Embeddings.** Vectors are produced by a lightweight hashed bag-of-words function, not a learned embedding model. This keeps the project runnable offline with no API key, but retrieval quality is limited compared with a real embedding model.
+- **Routing.** The orchestrator selects an agent by keyword matching on the user message (support, workflow, analytics, otherwise knowledge).
+- **Qdrant.** A Qdrant container is provisioned in `docker-compose.yml`, but the backend does not currently query it. Retrieval uses pgvector.
 
-1. Copy environment variables:
-   - `cp .env.example .env` (then set real values)
-2. Start services:
-   - `docker compose up --build -d`
-3. Verify health:
-   - `docker compose ps`
-   - `http://localhost:8000/api/v1/health/liveness`
+## Tech stack
 
-### Option B: Local development
+| Area | Tools |
+|---|---|
+| Frontend | React, TypeScript, Vite, Tailwind CSS, React Router |
+| Backend | FastAPI, SQLAlchemy, Alembic, Pydantic, PyJWT, bcrypt |
+| AI | LangGraph, OpenAI-compatible chat API (optional), pypdf, python-docx |
+| Data | PostgreSQL with pgvector |
+| Delivery | Docker Compose, Prometheus and Grafana (production compose file), GitHub Actions (CI, CD, security audit) |
 
-Frontend:
+## Repository layout
 
-- `cd frontend`
-- `npm install`
-- `npm run dev`
+```text
+frontend/               React app (pages, components, services)
+backend/app/
+  api/routes/           auth, documents, retrieval, assistant, agents, workflows, analytics, billing, organization, health
+  agents/               LangGraph orchestrator and four agents
+  services/             RAG, assistant, workflow engine, analytics, auth
+  models/               SQLAlchemy models
+backend/alembic/        database migrations
+backend/tests/          pytest suite
+database/init/          SQL bootstrap
+docs/                   architecture, API, security and deployment notes
+infra/prometheus/       Prometheus configuration
+docker-compose.yml      local stack
+docker-compose.prod.yml production-style stack with monitoring
+```
 
-Backend:
+## Getting started
 
-- `cd backend`
-- `python -m venv .venv`
-- `.venv\Scripts\activate` (Windows PowerShell)
-- `pip install -r requirements.txt`
-- `alembic upgrade head`
-- `uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload`
+### Docker (recommended)
 
-## API, Migrations, and Seed
+```bash
+cp .env.example .env     # then set JWT_SECRET, database passwords and optionally OPENAI_API_KEY
+docker compose up --build -d
+```
 
-- Swagger UI: [http://localhost:8000/docs](http://localhost:8000/docs)
-- ReDoc: [http://localhost:8000/redoc](http://localhost:8000/redoc)
-- Liveness: [http://localhost:8000/api/v1/health/liveness](http://localhost:8000/api/v1/health/liveness)
-- Readiness: [http://localhost:8000/api/v1/health/readiness](http://localhost:8000/api/v1/health/readiness)
+| Service | URL |
+|---|---|
+| Frontend | http://localhost:5173 |
+| API docs (Swagger) | http://localhost:8000/docs |
+| Liveness / readiness | `/api/v1/health/liveness`, `/api/v1/health/readiness` on port 8000 |
 
-Migrations:
+### Local development
 
-- Local: `cd backend && alembic upgrade head`
-- Docker: `docker compose exec backend alembic upgrade head`
-- Rollback one revision: `cd backend && alembic downgrade -1`
+```bash
+# Backend
+cd backend
+python -m venv .venv && source .venv/bin/activate    # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+alembic upgrade head
+python scripts/seed.py            # optional demo data
+uvicorn app.main:app --reload --port 8000
 
-Seed:
+# Frontend (new terminal)
+cd frontend
+npm install
+npm run dev
+```
 
-- Local: `cd backend && python scripts/seed.py`
-- Docker: `docker compose exec backend python scripts/seed.py`
+The LLM key is optional. Without `OPENAI_API_KEY`, the assistant returns retrieval-only answers.
 
-## Screenshots
+### Try it
 
-Add screenshots in this section before public portfolio publishing:
+1. Register an organisation admin account.
+2. Upload a PDF, DOCX or TXT document and wait for it to be indexed.
+3. Ask the assistant a question about its contents.
+4. Create and execute a workflow, then review its run history.
 
-- Landing page (marketing site)
-- Auth flow (register/login)
-- Dashboard (KPIs and activity)
-- AI Assistant (chat + history)
-- Documents and Knowledge Base
-- Workflows, Agents, Analytics
+## Testing
 
-Suggested path convention:
+```bash
+cd backend && pytest
+```
 
-- `docs/screenshots/landing.png`
-- `docs/screenshots/dashboard.png`
-- `docs/screenshots/assistant.png`
-
-## Demo Instructions (Portfolio)
-
-1. Start stack with Docker.
-2. Register an organization admin account.
-3. Upload sample docs (`PDF`, `DOCX`, `TXT`).
-4. Ask assistant a policy/process question.
-5. Create + execute a workflow and show run history.
-6. Show analytics, notifications, and role-based access behavior.
+The backend suite covers authentication, documents, retrieval, assistant, agents, workflows and product features. GitHub Actions run backend tests, frontend checks and a dependency security audit on pull requests.
 
 ## Documentation
 
-- `docs/agents-architecture.md`
-- `docs/workflow-automation-architecture.md`
-- `docs/production-deployment-guide.md`
-- `docs/api-documentation.md`
-- `docs/security-review.md`
-- `docs/recruiter-explanation.md`
+- [Agents architecture](docs/agents-architecture.md)
+- [Workflow automation](docs/workflow-automation-architecture.md)
+- [API reference](docs/api-documentation.md)
+- [Security review](docs/security-review.md)
+- [Production deployment guide](docs/production-deployment-guide.md)
+- [Project summary for non-engineers](docs/recruiter-explanation.md)
 
-## Future Roadmap
+## Limitations and roadmap
 
-- Production-grade external billing integration
-- Expanded analytics granularity and export
-- Deeper agent observability and trace replay
-- Enterprise SSO and policy controls
-- Cloud reference deployment templates
+- Retrieval uses hashed bag-of-words vectors. Next step: a real embedding model, and either wiring up Qdrant or removing it from Compose.
+- Agent routing is keyword-based. Next step: LLM or classifier-based intent routing, and evaluation of routing and answer quality.
+- No quantitative evaluation of retrieval or answer quality is included yet, so no accuracy figures are claimed.
+- Billing is a summary view only. There is no external payment integration.
+- No screenshots are included yet.
